@@ -1,5 +1,5 @@
 let person={
-    user:fuction() {
+    user:function() {
         console.log("this is a fuction");
     }
 };
