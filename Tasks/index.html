@@ -1,0 +1,3554 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NexusHRMS — Enterprise Human Resource Management System</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca',
+              800: '#3730a3',
+              900: '#312e81',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    /* Custom subtle scrollbars */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+    /* Print styling for Payslip */
+    @media print {
+      body * {
+        visibility: hidden;
+      }
+      #printable-payslip, #printable-payslip * {
+        visibility: visible;
+      }
+      #printable-payslip {
+        position: fixed;
+        left: 0;
+        top: 0;
+        width: 100%;
+        background: white !important;
+        box-shadow: none !important;
+        padding: 20px !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-indigo-100 selection:text-indigo-900">
+
+  <!-- Toast Notification Container (Replaces alert/confirm) -->
+  <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none"></div>
+
+  <!-- Global Modal Container -->
+  <div id="modal-backdrop" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-40 hidden items-center justify-center p-4 transition-opacity">
+    <div id="modal-content" class="bg-white rounded-2xl shadow-2xl border border-slate-200 max-w-xl w-full max-h-[90vh] overflow-y-auto transform transition-all"></div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- EP-01 (US-001 to US-004): STANDALONE AUTHENTICATION / LOGIN VIEW      -->
+  <!-- ===================================================================== -->
+  <div id="auth-view" class="min-h-screen flex flex-col lg:flex-row bg-slate-50">
+    <!-- Left Branding & Sprint Coverage Panel -->
+    <div class="lg:w-5/12 bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 text-white p-8 lg:p-12 flex flex-col justify-between relative overflow-hidden">
+      <div class="absolute -top-24 -left-24 w-72 h-72 bg-indigo-500/20 rounded-full blur-3xl"></div>
+      <div class="absolute bottom-10 -right-20 w-80 h-80 bg-blue-500/10 rounded-full blur-3xl"></div>
+
+      <div class="relative z-10">
+        <div class="flex items-center gap-3 mb-8">
+          <div class="w-11 h-11 rounded-xl bg-indigo-600 flex items-center justify-center shadow-lg shadow-indigo-500/30">
+            <i class="fa-solid fa-layer-group text-xl text-white"></i>
+          </div>
+          <div>
+            <span class="text-xl font-bold tracking-tight">Nexus<span class="text-indigo-400">HRMS</span></span>
+            <p class="text-xs text-slate-400">Enterprise Workforce & Payroll Suite</p>
+          </div>
+        </div>
+
+        <h1 class="text-3xl lg:text-4xl font-extrabold leading-tight mb-4">
+          Unified People Operations, Attendance & Payroll.
+        </h1>
+        <p class="text-slate-300 text-sm leading-relaxed mb-8">
+          Full implementation of all <span class="text-white font-semibold">32 User Stories (US-001 to US-032)</span> across 7 Epics with strict Role-Based Access Control, real-time clocking, automated leave sync, and encrypted payslip isolation.
+        </p>
+
+        <!-- BRD Compliance Badges -->
+        <div class="grid grid-cols-2 gap-3 text-xs">
+          <div class="bg-white/5 border border-white/10 rounded-xl p-3">
+            <div class="text-indigo-400 font-semibold mb-1"><i class="fa-solid fa-shield-halved mr-1.5"></i>RBAC & Session Guard</div>
+            <p class="text-slate-400">4 segregated roles, auto-timeout & audit trail</p>
+          </div>
+          <div class="bg-white/5 border border-white/10 rounded-xl p-3">
+            <div class="text-emerald-400 font-semibold mb-1"><i class="fa-solid fa-clock mr-1.5"></i>Live Shift Clocking</div>
+            <p class="text-slate-400">Auto-computed hours & 09:30 AM late flags</p>
+          </div>
+          <div class="bg-white/5 border border-white/10 rounded-xl p-3">
+            <div class="text-amber-400 font-semibold mb-1"><i class="fa-solid fa-calendar-check mr-1.5"></i>Leave-Calendar Sync</div>
+            <p class="text-slate-400">HR decisions auto-update attendance logs</p>
+          </div>
+          <div class="bg-white/5 border border-white/10 rounded-xl p-3">
+            <div class="text-sky-400 font-semibold mb-1"><i class="fa-solid fa-file-invoice-dollar mr-1.5"></i>Isolated Payroll</div>
+            <p class="text-slate-400">Strict user payslip privacy & Admin audit</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="relative z-10 mt-8 pt-6 border-t border-white/10 flex items-center justify-between text-xs text-slate-400">
+        <span>BRD Baseline v1.0 • 16 Sprints</span>
+        <button type="button" onclick="resetDemoData()" class="text-indigo-300 hover:text-white underline transition">
+          <i class="fa-solid fa-rotate-left mr-1"></i>Reset Demo Database
+        </button>
+      </div>
+    </div>
+
+    <!-- Right Login Form & One-Click Role Presets -->
+    <div class="lg:w-7/12 flex items-center justify-center p-6 sm:p-10">
+      <div class="w-full max-w-md">
+        <div class="bg-white rounded-2xl shadow-xl shadow-slate-200/70 border border-slate-200 p-7 sm:p-9">
+          <div class="mb-6">
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-700 mb-2">
+              <i class="fa-solid fa-lock"></i> EP-01 Secure Portal
+            </span>
+            <h2 class="text-2xl font-bold text-slate-900">Sign in to your workspace</h2>
+            <p class="text-sm text-slate-500 mt-1">Enter your corporate credentials or use a quick role preset below.</p>
+          </div>
+
+          <!-- Login Error Alert -->
+          <div id="login-error-box" class="hidden mb-4 p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs flex items-start gap-2.5">
+            <i class="fa-solid fa-circle-exclamation mt-0.5 text-sm"></i>
+            <span id="login-error-text">Invalid credentials.</span>
+          </div>
+
+          <form id="login-form" class="space-y-4" novalidate>
+            <div>
+              <label for="login-email" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">Corporate Email / Username</label>
+              <div class="relative">
+                <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400">
+                  <i class="fa-solid fa-envelope"></i>
+                </span>
+                <input type="email" id="login-email" required placeholder="name@company.com"
+                  class="w-full pl-10 pr-4 py-2.5 text-sm bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white transition" />
+              </div>
+            </div>
+
+            <div>
+              <div class="flex items-center justify-between mb-1.5">
+                <label for="login-password" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider">Password</label>
+                <button type="button" onclick="openForgotPasswordModal()" class="text-xs font-semibold text-indigo-600 hover:text-indigo-800 transition">
+                  Forgot Password?
+                </button>
+              </div>
+              <div class="relative">
+                <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400">
+                  <i class="fa-solid fa-key"></i>
+                </span>
+                <input type="password" id="login-password" required placeholder="••••••••"
+                  class="w-full pl-10 pr-10 py-2.5 text-sm bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white transition" />
+                <button type="button" onclick="togglePasswordVisibility()" class="absolute inset-y-0 right-0 pr-3.5 flex items-center text-slate-400 hover:text-slate-600">
+                  <i id="pwd-eye-icon" class="fa-solid fa-eye"></i>
+                </button>
+              </div>
+            </div>
+
+            <button type="submit" class="w-full py-3 px-4 bg-indigo-600 hover:bg-indigo-700 active:bg-indigo-800 text-white font-semibold text-sm rounded-xl shadow-md shadow-indigo-600/20 transition flex items-center justify-center gap-2">
+              <span>Sign In to HRMS</span>
+              <i class="fa-solid fa-arrow-right"></i>
+            </button>
+          </form>
+
+          <!-- US-002: One-Click Role Presets -->
+          <div class="mt-7 pt-6 border-t border-slate-200">
+            <div class="flex items-center justify-between mb-3">
+              <span class="text-xs font-bold uppercase tracking-wider text-slate-400">One-Click Role Presets (US-002)</span>
+              <span class="text-[11px] text-slate-400">Click to auto-fill & login</span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <button type="button" onclick="quickLogin('admin@company.com', 'Admin@123')"
+                class="p-2.5 rounded-xl border border-slate-200 hover:border-indigo-400 hover:bg-indigo-50/60 text-left transition group">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-bold text-slate-800 group-hover:text-indigo-700">System Admin</span>
+                  <span class="px-1.5 py-0.5 text-[10px] font-semibold rounded bg-purple-100 text-purple-700">ADMIN</span>
+                </div>
+                <p class="text-[11px] text-slate-500 truncate mt-0.5">admin@company.com</p>
+              </button>
+
+              <button type="button" onclick="quickLogin('hr@company.com', 'Hr@123')"
+                class="p-2.5 rounded-xl border border-slate-200 hover:border-emerald-400 hover:bg-emerald-50/60 text-left transition group">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-bold text-slate-800 group-hover:text-emerald-700">HR Manager</span>
+                  <span class="px-1.5 py-0.5 text-[10px] font-semibold rounded bg-emerald-100 text-emerald-700">HR</span>
+                </div>
+                <p class="text-[11px] text-slate-500 truncate mt-0.5">hr@company.com</p>
+              </button>
+
+              <button type="button" onclick="quickLogin('head@company.com', 'Head@123')"
+                class="p-2.5 rounded-xl border border-slate-200 hover:border-amber-400 hover:bg-amber-50/60 text-left transition group">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-bold text-slate-800 group-hover:text-amber-700">Dept Head</span>
+                  <span class="px-1.5 py-0.5 text-[10px] font-semibold rounded bg-amber-100 text-amber-700">HEAD</span>
+                </div>
+                <p class="text-[11px] text-slate-500 truncate mt-0.5">head@company.com</p>
+              </button>
+
+              <button type="button" onclick="quickLogin('emp@company.com', 'Emp@123')"
+                class="p-2.5 rounded-xl border border-slate-200 hover:border-sky-400 hover:bg-sky-50/60 text-left transition group">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-bold text-slate-800 group-hover:text-sky-700">Employee</span>
+                  <span class="px-1.5 py-0.5 text-[10px] font-semibold rounded bg-sky-100 text-sky-700">EMP</span>
+                </div>
+                <p class="text-[11px] text-slate-500 truncate mt-0.5">emp@company.com</p>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- EP-02: MAIN AUTHENTICATED APPLICATION SHELL                           -->
+  <!-- ===================================================================== -->
+  <div id="app-shell" class="hidden min-h-screen flex flex-col">
+    <!-- US-005: Universal Top Navigation Bar -->
+    <header class="sticky top-0 z-30 bg-white border-b border-slate-200 shadow-xs">
+      <div class="px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+        <!-- Left: Sidebar Toggle & Brand -->
+        <div class="flex items-center gap-3">
+          <button type="button" onclick="toggleSidebar()" aria-label="Toggle Sidebar"
+            class="p-2.5 rounded-xl text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition">
+            <i class="fa-solid fa-bars text-lg"></i>
+          </button>
+          <div class="flex items-center gap-2.5">
+            <div class="w-9 h-9 rounded-xl bg-indigo-600 flex items-center justify-center text-white shadow-sm">
+              <i class="fa-solid fa-layer-group"></i>
+            </div>
+            <div class="hidden sm:block">
+              <span class="font-bold text-slate-900 tracking-tight">Nexus<span class="text-indigo-600">HRMS</span></span>
+              <span id="header-dept-label" class="block text-[11px] text-slate-500 leading-none">Enterprise Portal</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Center/Right: Live Clock, Sign-In/Out Clocking Engine (US-016), Session Guard (US-003), User Pill -->
+        <div class="flex items-center gap-2 sm:gap-4">
+          <!-- Live Date & Clock (US-005) -->
+          <div class="hidden md:flex items-center gap-2.5 px-3 py-1.5 rounded-xl bg-slate-50 border border-slate-200/80">
+            <i class="fa-regular fa-clock text-indigo-600"></i>
+            <div class="text-right">
+              <div id="live-clock-time" class="text-xs font-bold text-slate-800 tabular-nums">--:--:--</div>
+              <div id="live-clock-date" class="text-[10px] text-slate-500">Loading date...</div>
+            </div>
+          </div>
+
+          <!-- US-016: Navbar Sign-In / Sign-Out Shift Clocking Engine -->
+          <div id="navbar-clocking-controls" class="flex items-center gap-1.5">
+            <button type="button" id="btn-shift-signin" onclick="handleShiftSignIn()"
+              class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shadow-xs transition flex items-center gap-1.5">
+              <i class="fa-solid fa-right-to-bracket"></i>
+              <span>Sign In</span>
+            </button>
+            <button type="button" id="btn-shift-signout" onclick="handleShiftSignOut()"
+              class="px-3 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold shadow-xs transition flex items-center gap-1.5">
+              <i class="fa-solid fa-right-from-bracket"></i>
+              <span>Sign Out</span>
+            </button>
+          </div>
+
+          <!-- US-003: Session Timeout Guard Badge & Manual Test Trigger -->
+          <button type="button" onclick="simulateSessionTimeout()" title="US-003: Auto-logout countdown (Click to test session timeout guard)"
+            class="hidden xl:flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-rose-50 hover:text-rose-700 text-slate-600 text-[11px] font-medium transition border border-slate-200">
+            <i class="fa-solid fa-shield-halved text-indigo-500"></i>
+            <span id="session-timer-display" class="tabular-nums">15:00</span>
+          </button>
+
+          <!-- User Profile Info & Quick Logout (US-005 & US-009) -->
+          <div class="flex items-center gap-2.5 pl-2 border-l border-slate-200">
+            <div class="text-right hidden sm:block">
+              <div id="nav-user-name" class="text-xs font-bold text-slate-900 leading-tight">User Name</div>
+              <span id="nav-user-role-badge" class="inline-block mt-0.5 px-2 py-0.2 rounded-full text-[10px] font-bold bg-indigo-100 text-indigo-700">ROLE</span>
+            </div>
+            <div id="nav-user-avatar" class="w-9 h-9 rounded-full bg-indigo-600 text-white font-bold text-xs flex items-center justify-center shadow-xs">
+              U
+            </div>
+            <button type="button" onclick="logoutUser('User initiated logout from top navbar')" title="Log Out (US-009)"
+              class="p-2.5 rounded-xl text-slate-500 hover:text-rose-600 hover:bg-rose-50 transition">
+              <i class="fa-solid fa-power-off"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Body Layout: Persistent Sidebar + Main Content Area -->
+    <div class="flex flex-1 relative">
+      <!-- Mobile Sidebar Backdrop -->
+      <div id="sidebar-mobile-backdrop" onclick="toggleSidebar(false)" class="fixed inset-0 bg-slate-900/50 z-20 hidden lg:hidden"></div>
+
+      <!-- US-006, US-007, US-008, US-009: Persistent Collateral Sidebar -->
+      <aside id="app-sidebar" class="fixed lg:sticky top-16 left-0 z-20 h-[calc(100vh-4rem)] w-64 bg-slate-900 text-slate-300 flex flex-col justify-between transition-transform duration-200 -translate-x-full lg:translate-x-0 shrink-0 overflow-y-auto">
+        <div class="p-4 space-y-6">
+          <!-- Core Navigation Links (US-006) -->
+          <div>
+            <p class="px-3 text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-2">Core Workspace</p>
+            <nav id="sidebar-core-nav" class="space-y-1"></nav>
+          </div>
+
+          <!-- Role-Specific Navigation Links (US-007 Admin & US-008 HR) -->
+          <div id="sidebar-role-section" class="hidden">
+            <p id="sidebar-role-heading" class="px-3 text-[10px] font-bold uppercase tracking-wider text-indigo-400 mb-2">Administration</p>
+            <nav id="sidebar-role-nav" class="space-y-1"></nav>
+          </div>
+        </div>
+
+        <!-- Bottom Sidebar Shift Status & Logout (US-009) -->
+        <div class="p-4 border-t border-slate-800 space-y-3">
+          <div class="bg-slate-800/80 rounded-xl p-3 text-xs">
+            <div class="flex items-center justify-between text-slate-400 mb-1">
+              <span>Today's Shift</span>
+              <span id="sidebar-shift-badge" class="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-slate-700 text-slate-300">Not Clocked</span>
+            </div>
+            <div id="sidebar-shift-times" class="text-[11px] text-slate-300 font-medium">In: --:-- | Out: --:--</div>
+          </div>
+
+          <button type="button" onclick="logoutUser('User initiated logout from sidebar')"
+            class="w-full py-2.5 px-3 rounded-xl bg-rose-500/10 hover:bg-rose-600 text-rose-400 hover:text-white text-xs font-semibold transition flex items-center justify-center gap-2">
+            <i class="fa-solid fa-arrow-right-from-bracket"></i>
+            <span>Log Out</span>
+          </button>
+        </div>
+      </aside>
+
+      <!-- Main Workspace Viewport -->
+      <main class="flex-1 min-w-0 p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto w-full">
+        <!-- Dynamic Page Header -->
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
+          <div>
+            <div class="flex items-center gap-2 text-xs font-semibold text-indigo-600 mb-1">
+              <span id="page-epic-badge">EP-03 Dashboard</span>
+              <span>•</span>
+              <span id="page-story-badge">US-010 to US-013</span>
+            </div>
+            <h1 id="page-title" class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">Dashboard Overview</h1>
+            <p id="page-subtitle" class="text-sm text-slate-500 mt-0.5">Welcome back to your enterprise HR command center.</p>
+          </div>
+          <div id="page-header-actions" class="flex flex-wrap items-center gap-2.5"></div>
+        </div>
+
+        <!-- Dynamic View Container -->
+        <div id="main-view-container" class="space-y-6"></div>
+      </main>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- JAVASCRIPT APPLICATION ENGINE (ALL 32 USER STORIES & 5 BRD RULES)     -->
+  <!-- ===================================================================== -->
+  <script>
+    /**
+     * =========================================================================
+     * 1. CONSTANTS, ROLES & STORAGE KEYS
+     * =========================================================================
+     */
+    const STORAGE_KEYS = {
+      DB: 'nexushrms_db_v1',
+      SESSION: 'nexushrms_session_v1'
+    };
+
+    const ROLES = {
+      ADMIN: 'System Administrator',
+      HR: 'HR Manager',
+      HEAD: 'Department Head',
+      EMP: 'Employee'
+    };
+
+    // Standard office start threshold for Late Flagging (US-016): 09:30 AM
+    const LATE_THRESHOLD_MINUTES = 9 * 60 + 30;
+    // Session timeout in seconds (15 minutes) for US-003
+    const SESSION_TIMEOUT_SECONDS = 15 * 60;
+
+    let sessionSecondsRemaining = SESSION_TIMEOUT_SECONDS;
+    let activeRoute = 'dashboard';
+    let selectedCalendarMonth = new Date().getMonth();
+    let selectedCalendarYear = new Date().getFullYear();
+
+    /**
+     * =========================================================================
+     * 2. INITIAL REALISTIC MOCK DATABASE SEEDER
+     * =========================================================================
+     */
+    function getTodayISO() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, '0');
+      const d = String(now.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function formatDateISO(year, monthZeroIndexed, day) {
+      return `${year}-${String(monthZeroIndexed + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+    }
+
+    function createSeedDatabase() {
+      const now = new Date();
+      const year = now.getFullYear();
+      const month = now.getMonth();
+      const todayDay = now.getDate();
+
+      const departments = [
+        { id: 'DEPT-01', name: 'Engineering & Product', headId: 'USR-003', description: 'Core software engineering, architecture, and cloud infrastructure.' },
+        { id: 'DEPT-02', name: 'Human Resources', headId: 'USR-002', description: 'Talent acquisition, people operations, payroll, and compliance.' },
+        { id: 'DEPT-03', name: 'IT & Security Operations', headId: 'USR-001', description: 'Enterprise governance, security audits, and system administration.' },
+        { id: 'DEPT-04', name: 'Finance & Accounts', headId: 'USR-006', description: 'Corporate accounting, budgeting, and statutory compliance.' }
+      ];
+
+      const users = [
+        {
+          id: 'USR-001',
+          empCode: 'EMP-1001',
+          name: 'Vikramaditya Nair',
+          email: 'admin@company.com',
+          password: 'Admin@123',
+          role: ROLES.ADMIN,
+          departmentId: 'DEPT-03',
+          designation: 'Principal System Administrator',
+          status: 'Active',
+          baseSalary: 145000,
+          joinDate: '2022-01-15'
+        },
+        {
+          id: 'USR-002',
+          empCode: 'EMP-1002',
+          name: 'Priya Subramanian',
+          email: 'hr@company.com',
+          password: 'Hr@123',
+          role: ROLES.HR,
+          departmentId: 'DEPT-02',
+          designation: 'Senior HR Manager',
+          status: 'Active',
+          baseSalary: 115000,
+          joinDate: '2022-03-10'
+        },
+        {
+          id: 'USR-003',
+          empCode: 'EMP-1003',
+          name: 'Arjun Raghavan',
+          email: 'head@company.com',
+          password: 'Head@123',
+          role: ROLES.HEAD,
+          departmentId: 'DEPT-01',
+          designation: 'VP of Engineering',
+          status: 'Active',
+          baseSalary: 160000,
+          joinDate: '2021-08-01'
+        },
+        {
+          id: 'USR-004',
+          empCode: 'EMP-1004',
+          name: 'Ananya Krishnan',
+          email: 'emp@company.com',
+          password: 'Emp@123',
+          role: ROLES.EMP,
+          departmentId: 'DEPT-01',
+          designation: 'Senior Full-Stack Engineer',
+          status: 'Active',
+          baseSalary: 95000,
+          joinDate: '2023-02-20'
+        },
+        {
+          id: 'USR-005',
+          empCode: 'EMP-1005',
+          name: 'Karthik Venkataraman',
+          email: 'karthik@company.com',
+          password: 'Emp@123',
+          role: ROLES.EMP,
+          departmentId: 'DEPT-01',
+          designation: 'DevOps & Cloud Engineer',
+          status: 'Active',
+          baseSalary: 92000,
+          joinDate: '2023-05-12'
+        },
+        {
+          id: 'USR-006',
+          empCode: 'EMP-1006',
+          name: 'MeeraSundaram',
+          email: 'meera@company.com',
+          password: 'Emp@123',
+          role: ROLES.EMP,
+          departmentId: 'DEPT-04',
+          designation: 'Financial Analyst',
+          status: 'Active',
+          baseSalary: 82000,
+          joinDate: '2023-07-04'
+        },
+        {
+          id: 'USR-007',
+          empCode: 'EMP-1007',
+          name: 'Rohan Kulkarni',
+          email: 'rohan@company.com',
+          password: 'Emp@123',
+          role: ROLES.EMP,
+          departmentId: 'DEPT-01',
+          designation: 'QA Automation Engineer',
+          status: 'Deactivated',
+          baseSalary: 78000,
+          joinDate: '2022-11-01'
+        }
+      ];
+
+      // Festival Holidays (US-029)
+      const holidays = [
+        { id: 'HOL-01', date: `${year}-01-01`, name: "New Year's Day", type: 'National Holiday', description: 'Company-wide New Year celebration.' },
+        { id: 'HOL-02', date: `${year}-01-26`, name: 'Republic Day', type: 'National Holiday', description: 'National holiday observance.' },
+        { id: 'HOL-03', date: `${year}-05-01`, name: 'International Labour Day', type: 'Public Holiday', description: 'Honoring workforce contributions.' },
+        { id: 'HOL-04', date: `${year}-08-15`, name: 'Independence Day', type: 'National Holiday', description: 'National Independence Day holiday.' },
+        { id: 'HOL-05', date: `${year}-10-02`, name: 'Gandhi Jayanti', type: 'National Holiday', description: 'National holiday observance.' },
+        { id: 'HOL-06', date: `${year}-11-08`, name: 'Diwali Festival of Lights', type: 'Festival Holiday', description: 'Annual festival holiday for all employees.' },
+        { id: 'HOL-07', date: `${year}-12-25`, name: 'Christmas Day', type: 'Festival Holiday', description: 'Year-end festive holiday.' }
+      ];
+
+      // Ensure at least one holiday exists in the current month for calendar visibility
+      const sampleMonthHolidayDay = todayDay > 20 ? 15 : Math.min(25, todayDay + 5);
+      const currentMonthHolidayDate = formatDateISO(year, month, sampleMonthHolidayDay);
+      if (!holidays.some(h => h.date === currentMonthHolidayDate)) {
+        holidays.push({
+          id: 'HOL-CURR',
+          date: currentMonthHolidayDate,
+          name: 'Founder’s Foundation Day',
+          type: 'Festival Holiday',
+          description: 'Annual corporate milestone and team celebration holiday.'
+        });
+      }
+
+      // Generate realistic attendance records for current month up to yesterday
+      const attendance = [];
+      const activeUserIds = ['USR-001', 'USR-002', 'USR-003', 'USR-004', 'USR-005', 'USR-006'];
+
+      for (let d = 1; d < todayDay; d++) {
+        const dateObj = new Date(year, month, d);
+        const dayOfWeek = dateObj.getDay();
+        const iso = formatDateISO(year, month, d);
+
+        // Skip Sundays or Holidays
+        if (dayOfWeek === 0 || holidays.some(h => h.date === iso)) continue;
+
+        activeUserIds.forEach((uid, idx) => {
+          // Create varied statuses for realism
+          if (uid === 'USR-004' && d === 3) {
+            attendance.push({
+              id: `ATT-${uid}-${iso}`,
+              userId: uid,
+              date: iso,
+              status: 'Leave',
+              signIn: null,
+              signOut: null,
+              workedMinutes: 0,
+              isLate: false,
+              remarks: 'Approved Annual Leave'
+            });
+          } else if (uid === 'USR-004' && d === 6) {
+            attendance.push({
+              id: `ATT-${uid}-${iso}`,
+              userId: uid,
+              date: iso,
+              status: 'Permission',
+              signIn: '09:15',
+              signOut: '17:30',
+              workedMinutes: 435,
+              isLate: false,
+              remarks: '2-Hr Short Permission Approved'
+            });
+          } else if (uid === 'USR-005' && d === 4) {
+            attendance.push({
+              id: `ATT-${uid}-${iso}`,
+              userId: uid,
+              date: iso,
+              status: 'Absent',
+              signIn: null,
+              signOut: null,
+              workedMinutes: 0,
+              isLate: false,
+              remarks: 'Unplanned Absence'
+            });
+          } else {
+            const isLateDay = (d + idx) % 5 === 0;
+            const signIn = isLateDay ? '09:48' : '09:12';
+            const signOut = '18:15';
+            const workedMinutes = isLateDay ? (8 * 60 + 27) : (9 * 60 + 3);
+            attendance.push({
+              id: `ATT-${uid}-${iso}`,
+              userId: uid,
+              date: iso,
+              status: 'Present',
+              signIn,
+              signOut,
+              workedMinutes,
+              isLate: isLateDay,
+              remarks: isLateDay ? 'Arrived after 09:30 AM threshold' : 'On-time shift'
+            });
+          }
+        });
+      }
+
+      // Add today's partial attendance for Colleagues so Dept Head & HR views look alive
+      const todayISO = getTodayISO();
+      attendance.push(
+        { id: `ATT-USR-003-${todayISO}`, userId: 'USR-003', date: todayISO, status: 'Present', signIn: '09:05', signOut: null, workedMinutes: 0, isLate: false, remarks: 'Active shift' },
+        { id: `ATT-USR-005-${todayISO}`, userId: 'USR-005', date: todayISO, status: 'Present', signIn: '09:42', signOut: null, workedMinutes: 0, isLate: true, remarks: 'Late arrival (09:42)' }
+      );
+
+      // Leave & Short Permission Requests (EP-05)
+      const requests = [
+        {
+          id: 'REQ-101',
+          userId: 'USR-004',
+          category: 'Leave',
+          leaveType: 'Privilege Leave',
+          startDate: formatDateISO(year, month, 3),
+          endDate: formatDateISO(year, month, 3),
+          startTime: null,
+          endTime: null,
+          reason: 'Family wedding ceremony out of town.',
+          status: 'Approved',
+          reviewedBy: 'Priya Subramanian',
+          createdAt: formatDateISO(year, month, 1)
+        },
+        {
+          id: 'REQ-102',
+          userId: 'USR-004',
+          category: 'Permission',
+          leaveType: 'Short Permission',
+          startDate: formatDateISO(year, month, 6),
+          endDate: formatDateISO(year, month, 6),
+          startTime: '15:30',
+          endTime: '17:30',
+          reason: 'Scheduled dental appointment.',
+          status: 'Approved',
+          reviewedBy: 'Priya Subramanian',
+          createdAt: formatDateISO(year, month, 5)
+        },
+        {
+          id: 'REQ-103',
+          userId: 'USR-004',
+          category: 'Leave',
+          leaveType: 'Sick Leave',
+          startDate: formatDateISO(year, month, Math.min(28, todayDay + 2)),
+          endDate: formatDateISO(year, month, Math.min(28, todayDay + 3)),
+          startTime: null,
+          endTime: null,
+          reason: 'Routine medical checkup and recovery.',
+          status: 'Pending',
+          reviewedBy: null,
+          createdAt: todayISO
+        },
+        {
+          id: 'REQ-104',
+          userId: 'USR-005',
+          category: 'Permission',
+          leaveType: 'Short Permission',
+          startDate: formatDateISO(year, month, Math.min(28, todayDay + 1)),
+          endDate: formatDateISO(year, month, Math.min(28, todayDay + 1)),
+          startTime: '10:00',
+          endTime: '11:30',
+          reason: 'Bank documentation verification.',
+          status: 'Pending',
+          reviewedBy: null,
+          createdAt: todayISO
+        }
+      ];
+
+      // Payroll Records (EP-06)
+      const prevMonth = month === 0 ? 11 : month - 1;
+      const prevMonthYear = month === 0 ? year - 1 : year;
+      const payroll = [
+        {
+          id: 'PAY-2001',
+          userId: 'USR-004',
+          month: prevMonth,
+          year: prevMonthYear,
+          baseSalary: 95000,
+          hra: 28500,
+          specialAllowance: 14500,
+          pfDeduction: 4800,
+          taxDeduction: 7200,
+          netPay: 126000,
+          status: 'Published',
+          updatedBy: 'Priya Subramanian',
+          updatedAt: `${prevMonthYear}-${String(prevMonth + 1).padStart(2, '0')}-28`
+        },
+        {
+          id: 'PAY-2002',
+          userId: 'USR-003',
+          month: prevMonth,
+          year: prevMonthYear,
+          baseSalary: 160000,
+          hra: 48000,
+          specialAllowance: 25000,
+          pfDeduction: 7800,
+          taxDeduction: 18200,
+          netPay: 207000,
+          status: 'Published',
+          updatedBy: 'Priya Subramanian',
+          updatedAt: `${prevMonthYear}-${String(prevMonth + 1).padStart(2, '0')}-28`
+        },
+        {
+          id: 'PAY-2003',
+          userId: 'USR-005',
+          month: prevMonth,
+          year: prevMonthYear,
+          baseSalary: 92000,
+          hra: 27600,
+          specialAllowance: 12400,
+          pfDeduction: 4600,
+          taxDeduction: 6800,
+          netPay: 120600,
+          status: 'Published',
+          updatedBy: 'Priya Subramanian',
+          updatedAt: `${prevMonthYear}-${String(prevMonth + 1).padStart(2, '0')}-28`
+        },
+        {
+          id: 'PAY-2004',
+          userId: 'USR-002',
+          month: prevMonth,
+          year: prevMonthYear,
+          baseSalary: 115000,
+          hra: 34500,
+          specialAllowance: 18000,
+          pfDeduction: 5600,
+          taxDeduction: 10900,
+          netPay: 151000,
+          status: 'Published',
+          updatedBy: 'Vikramaditya Nair',
+          updatedAt: `${prevMonthYear}-${String(prevMonth + 1).padStart(2, '0')}-28`
+        },
+        {
+          id: 'PAY-2005',
+          userId: 'USR-001',
+          month: prevMonth,
+          year: prevMonthYear,
+          baseSalary: 145000,
+          hra: 43500,
+          specialAllowance: 22000,
+          pfDeduction: 7200,
+          taxDeduction: 15300,
+          netPay: 188000,
+          status: 'Published',
+          updatedBy: 'Vikramaditya Nair',
+          updatedAt: `${prevMonthYear}-${String(prevMonth + 1).padStart(2, '0')}-28`
+        }
+      ];
+
+      // HR Notifications & Policy Alerts (US-010 & US-012)
+      const notifications = [
+        {
+          id: 'NOTIF-01',
+          title: 'Updated Hybrid Work & Shift Punctuality Policy',
+          body: 'All employees are reminded to clock in via the top navigation bar before 09:30 AM. Check-ins after 09:30 AM are automatically flagged as Late in daily attendance logs.',
+          priority: 'Policy',
+          author: 'Priya Subramanian (HR)',
+          date: todayISO
+        },
+        {
+          id: 'NOTIF-02',
+          title: 'Annual Tax Declaration Window Open',
+          body: 'Please verify your monthly payslip components under the Payroll tab and submit investment proofs before the 20th of this month.',
+          priority: 'Important',
+          author: 'Priya Subramanian (HR)',
+          date: formatDateISO(year, month, Math.max(1, todayDay - 2))
+        }
+      ];
+
+      // Corporate News & Events (US-011)
+      const newsEvents = [
+        {
+          id: 'NEWS-01',
+          title: 'Q4 Engineering & Product Townhall',
+          date: formatDateISO(year, month, Math.min(28, todayDay + 4)),
+          tag: 'Townhall',
+          summary: 'Join leadership in the Main Auditorium or via live stream as we unveil our upcoming AI product roadmap and recognize star performers.'
+        },
+        {
+          id: 'NEWS-02',
+          title: 'ISO 27001 & SOC2 Type II Certification Achieved',
+          date: formatDateISO(year, month, Math.max(1, todayDay - 1)),
+          tag: 'Milestone',
+          summary: 'Congratulations to our IT Security and Engineering teams for passing our enterprise security audit with zero non-conformities.'
+        }
+      ];
+
+      // Security Audit Trail Logs (US-032)
+      const auditLogs = [
+        {
+          id: 'AUD-001',
+          timestamp: `${todayISO} 08:55:12`,
+          actorName: 'System Bootstrap',
+          actorRole: 'SYSTEM',
+          action: 'DATABASE_INITIALIZED',
+          details: 'Enterprise HRMS v1.0 baseline initialized with 4 RBAC roles and 32 user stories.'
+        }
+      ];
+
+      return {
+        departments,
+        users,
+        holidays,
+        attendance,
+        requests,
+        payroll,
+        notifications,
+        newsEvents,
+        auditLogs
+      };
+    }
+
+    /**
+     * =========================================================================
+     * 3. STATE MANAGEMENT & AUDIT LOGGER HELPERS
+     * =========================================================================
+     */
+    function getDB() {
+      const raw = localStorage.getItem(STORAGE_KEYS.DB);
+      if (!raw) {
+        const seeded = createSeedDatabase();
+        saveDB(seeded);
+        return seeded;
+      }
+      return JSON.parse(raw);
+    }
+
+    function saveDB(db) {
+      localStorage.setItem(STORAGE_KEYS.DB, JSON.stringify(db));
+    }
+
+    function getSession() {
+      const raw = localStorage.getItem(STORAGE_KEYS.SESSION);
+      return raw ? JSON.parse(raw) : null;
+    }
+
+    function getCurrentUser() {
+      const session = getSession();
+      if (!session || !session.userId) return null;
+      const db = getDB();
+      const user = db.users.find(u => u.id === session.userId);
+      // BRD Rule: Deactivated users immediately lose access
+      if (!user || user.status !== 'Active') {
+        localStorage.removeItem(STORAGE_KEYS.SESSION);
+        return null;
+      }
+      return user;
+    }
+
+    function logAudit(action, details, explicitActor = null) {
+      const db = getDB();
+      const actor = explicitActor || getCurrentUser() || { name: 'Anonymous', role: 'GUEST' };
+      const now = new Date();
+      const stamp = `${getTodayISO()} ${now.toTimeString().split(' ')[0]}`;
+      db.auditLogs.unshift({
+        id: 'AUD-' + Date.now().toString().slice(-6),
+        timestamp: stamp,
+        actorName: actor.name,
+        actorRole: actor.role,
+        action,
+        details
+      });
+      if (db.auditLogs.length > 200) db.auditLogs.pop();
+      saveDB(db);
+    }
+
+    function resetDemoData() {
+      localStorage.removeItem(STORAGE_KEYS.DB);
+      localStorage.removeItem(STORAGE_KEYS.SESSION);
+      getDB();
+      showToast('Demo database reset to default 32-story state.', 'info');
+      setTimeout(() => location.reload(), 600);
+    }
+
+    /**
+     * =========================================================================
+     * 4. UI UTILITIES: TOASTS & MODALS (NO alert() OR confirm())
+     * =========================================================================
+     */
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const colors = {
+        success: 'bg-emerald-900 text-white border-emerald-700',
+        error: 'bg-rose-900 text-white border-rose-700',
+        warning: 'bg-amber-900 text-white border-amber-700',
+        info: 'bg-slate-900 text-white border-slate-700'
+      };
+      const icons = {
+        success: 'fa-circle-check text-emerald-400',
+        error: 'fa-circle-xmark text-rose-400',
+        warning: 'fa-triangle-exclamation text-amber-400',
+        info: 'fa-circle-info text-indigo-400'
+      };
+
+      const toast = document.createElement('div');
+      toast.className = `pointer-events-auto flex items-start gap-3 p-3.5 rounded-xl shadow-xl border text-xs font-medium transition-all duration-300 transform translate-y-0 ${colors[type] || colors.info}`;
+      toast.innerHTML = `
+        <i class="fa-solid ${icons[type] || icons.info} text-base mt-0.5"></i>
+        <div class="flex-1 leading-relaxed">${message}</div>
+        <button type="button" onclick="this.parentElement.remove()" class="text-white/60 hover:text-white">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      `;
+      container.appendChild(toast);
+      setTimeout(() => {
+        if (toast.parentElement) toast.remove();
+      }, 4500);
+    }
+
+    function openModal(htmlContent, maxWidthClass = 'max-w-xl') {
+      const backdrop = document.getElementById('modal-backdrop');
+      const content = document.getElementById('modal-content');
+      content.className = `bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-h-[90vh] overflow-y-auto transform transition-all ${maxWidthClass}`;
+      content.innerHTML = htmlContent;
+      backdrop.classList.remove('hidden');
+      backdrop.classList.add('flex');
+    }
+
+    function closeModal() {
+      const backdrop = document.getElementById('modal-backdrop');
+      backdrop.classList.add('hidden');
+      backdrop.classList.remove('flex');
+    }
+
+    // Close modal when clicking backdrop
+    document.getElementById('modal-backdrop').addEventListener('click', (e) => {
+      if (e.target.id === 'modal-backdrop') closeModal();
+    });
+
+    /**
+     * =========================================================================
+     * 5. EP-01: AUTHENTICATION, CREDENTIAL ROUTER & SESSION GUARD (US-001..004)
+     * =========================================================================
+     */
+    function togglePasswordVisibility() {
+      const input = document.getElementById('login-password');
+      const icon = document.getElementById('pwd-eye-icon');
+      if (input.type === 'password') {
+        input.type = 'text';
+        icon.classList.replace('fa-eye', 'fa-eye-slash');
+      } else {
+        input.type = 'password';
+        icon.classList.replace('fa-eye-slash', 'fa-eye');
+      }
+    }
+
+    function quickLogin(email, password) {
+      document.getElementById('login-email').value = email;
+      document.getElementById('login-password').value = password;
+      authenticateUser(email, password);
+    }
+
+    document.getElementById('login-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const email = document.getElementById('login-email').value.trim();
+      const password = document.getElementById('login-password').value;
+      authenticateUser(email, password);
+    });
+
+    function authenticateUser(email, password) {
+      const errorBox = document.getElementById('login-error-box');
+      const errorText = document.getElementById('login-error-text');
+      errorBox.classList.add('hidden');
+
+      if (!email || !password) {
+        errorText.textContent = 'Please enter both your corporate email address and password.';
+        errorBox.classList.remove('hidden');
+        return;
+      }
+
+      const db = getDB();
+      const user = db.users.find(u => u.email.toLowerCase() === email.toLowerCase() && u.password === password);
+
+      if (!user) {
+        logAudit('LOGIN_FAILED', `Failed login attempt for email: ${email}`, { name: email, role: 'UNAUTHENTICATED' });
+        errorText.textContent = 'Invalid email or password. Please verify your credentials or use a role preset.';
+        errorBox.classList.remove('hidden');
+        return;
+      }
+
+      // US-031 Acceptance Criteria: Deactivating a user immediately revokes login access
+      if (user.status !== 'Active') {
+        logAudit('LOGIN_BLOCKED_DEACTIVATED', `Deactivated account attempted login: ${user.email}`, user);
+        errorText.textContent = 'Access Denied: Your account has been deactivated by the System Administrator.';
+        errorBox.classList.remove('hidden');
+        return;
+      }
+
+      // Establish active session
+      localStorage.setItem(STORAGE_KEYS.SESSION, JSON.stringify({
+        userId: user.id,
+        role: user.role,
+        loginTime: Date.now()
+      }));
+      sessionSecondsRemaining = SESSION_TIMEOUT_SECONDS;
+      activeRoute = 'dashboard';
+
+      logAudit('USER_LOGIN', `Authenticated successfully as ${user.role} (${user.email})`, user);
+      showToast(`Welcome back, ${user.name} (${user.role})!`, 'success');
+      bootAuthenticatedApp();
+    }
+
+    // US-004: Forgot Password Modal
+    function openForgotPasswordModal() {
+      openModal(`
+        <div class="p-6">
+          <div class="flex items-center justify-between pb-4 border-b border-slate-200">
+            <div class="flex items-center gap-2.5">
+              <div class="w-9 h-9 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center">
+                <i class="fa-solid fa-key"></i>
+              </div>
+              <div>
+                <h3 class="text-base font-bold text-slate-900">Password Recovery (US-004)</h3>
+                <p class="text-xs text-slate-500">Reset your enterprise HRMS credentials</p>
+              </div>
+            </div>
+            <button type="button" onclick="closeModal()" class="text-slate-400 hover:text-slate-600 p-1">
+              <i class="fa-solid fa-xmark text-lg"></i>
+            </button>
+          </div>
+
+          <form id="forgot-pwd-form" class="mt-5 space-y-4">
+            <p class="text-xs text-slate-600 leading-relaxed">
+              Enter your registered corporate email address below. We will dispatch a secure one-time password recovery link to your inbox.
+            </p>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1.5">Registered Corporate Email *</label>
+              <input type="email" id="reset-email-input" required placeholder="e.g., emp@company.com"
+                class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            </div>
+            <div class="flex items-center justify-end gap-2.5 pt-2">
+              <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl border border-slate-300 text-xs font-semibold text-slate-700 hover:bg-slate-50">
+                Cancel
+              </button>
+              <button type="submit" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold shadow-xs">
+                Send Recovery Link
+              </button>
+            </div>
+          </form>
+        </div>
+      `, 'max-w-md');
+
+      document.getElementById('forgot-pwd-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const emailVal = document.getElementById('reset-email-input').value.trim();
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        if (!emailRegex.test(emailVal)) {
+          showToast('Please enter a valid corporate email format.', 'error');
+          return;
+        }
+        const db = getDB();
+        const exists = db.users.find(u => u.email.toLowerCase() === emailVal.toLowerCase());
+        logAudit('PASSWORD_RESET_REQUESTED', `Password recovery requested for ${emailVal}`, { name: emailVal, role: 'GUEST' });
+        closeModal();
+        if (exists) {
+          showToast(`Recovery instructions sent to ${emailVal}. (Hint: ${exists.password})`, 'success');
+        } else {
+          showToast(`If ${emailVal} is registered, recovery instructions have been sent.`, 'info');
+        }
+      });
+    }
+
+    // US-003 & US-009: Logout & Session Timeout Guard
+    function logoutUser(reason = 'Logged out') {
+      const user = getCurrentUser();
+      if (user) {
+        logAudit('USER_LOGOUT', reason, user);
+      }
+      localStorage.removeItem(STORAGE_KEYS.SESSION);
+      document.getElementById('app-shell').classList.add('hidden');
+      document.getElementById('auth-view').classList.remove('hidden');
+      showToast('Session terminated safely. Please sign in to continue.', 'info');
+    }
+
+    function simulateSessionTimeout() {
+      showToast('US-003 Session Timeout Guard triggered! Redirecting to login...', 'warning');
+      setTimeout(() => {
+        logoutUser('Session expired due to inactivity timeout (US-003)');
+      }, 900);
+    }
+
+    /**
+     * =========================================================================
+     * 6. EP-02: NAVIGATION SHELL, LIVE CLOCK & SIDEBAR ROUTER (US-005..009)
+     * =========================================================================
+     */
+    function bootAuthenticatedApp() {
+      const user = getCurrentUser();
+      if (!user) {
+        document.getElementById('app-shell').classList.add('hidden');
+        document.getElementById('auth-view').classList.remove('hidden');
+        return;
+      }
+
+      document.getElementById('auth-view').classList.add('hidden');
+      document.getElementById('app-shell').classList.remove('hidden');
+
+      const db = getDB();
+      const dept = db.departments.find(d => d.id === user.departmentId);
+
+      // Populate Top Navbar User Metadata (US-005)
+      document.getElementById('nav-user-name').textContent = user.name;
+      document.getElementById('header-dept-label').textContent = dept ? dept.name : 'Enterprise Portal';
+      document.getElementById('nav-user-avatar').textContent = user.name.split(' ').map(n => n[0]).join('').slice(0, 2).toUpperCase();
+
+      const roleBadge = document.getElementById('nav-user-role-badge');
+      roleBadge.textContent = user.role.toUpperCase();
+      const roleColors = {
+        [ROLES.ADMIN]: 'bg-purple-100 text-purple-700',
+        [ROLES.HR]: 'bg-emerald-100 text-emerald-700',
+        [ROLES.HEAD]: 'bg-amber-100 text-amber-700',
+        [ROLES.EMP]: 'bg-sky-100 text-sky-700'
+      };
+      roleBadge.className = `inline-block mt-0.5 px-2 py-0.5 rounded-full text-[10px] font-bold ${roleColors[user.role] || 'bg-indigo-100 text-indigo-700'}`;
+
+      renderSidebar();
+      updateNavbarClockingUI();
+      navigateTo(activeRoute);
+    }
+
+    function toggleSidebar(forceState = null) {
+      const sidebar = document.getElementById('app-sidebar');
+      const backdrop = document.getElementById('sidebar-mobile-backdrop');
+      const isClosed = sidebar.classList.contains('-translate-x-full');
+      const shouldOpen = forceState !== null ? forceState : isClosed;
+
+      if (shouldOpen) {
+        sidebar.classList.remove('-translate-x-full');
+        backdrop.classList.remove('hidden');
+      } else {
+        sidebar.classList.add('-translate-x-full');
+        backdrop.classList.add('hidden');
+      }
+    }
+
+    function renderSidebar() {
+      const user = getCurrentUser();
+      if (!user) return;
+
+      // US-006: Persistent Collateral Sidebar Core Links
+      const coreLinks = [
+        { id: 'dashboard', label: 'Dashboard & News', icon: 'fa-chart-pie' },
+        { id: 'attendance', label: 'Attendance Engine', icon: 'fa-calendar-check' },
+        { id: 'leave', label: 'Leave & Permissions', icon: 'fa-plane-departure' },
+        { id: 'notifications', label: 'Notifications & Alerts', icon: 'fa-bell' },
+        { id: 'payroll', label: user.role === ROLES.EMP || user.role === ROLES.HEAD ? 'My Confidential Payslips' : 'Payroll Overview', icon: 'fa-file-invoice-dollar' }
+      ];
+
+      const coreNavEl = document.getElementById('sidebar-core-nav');
+      coreNavEl.innerHTML = coreLinks.map(link => {
+        const active = activeRoute === link.id;
+        return `
+          <button type="button" onclick="navigateTo('${link.id}')"
+            class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold transition ${
+              active
+                ? 'bg-indigo-600 text-white shadow-md shadow-indigo-950/50'
+                : 'text-slate-300 hover:bg-slate-800 hover:text-white'
+            }">
+            <i class="fa-solid ${link.icon} w-4 text-center"></i>
+            <span>${link.label}</span>
+          </button>
+        `;
+      }).join('');
+
+      // US-007 (Admin) & US-008 (HR) Role-Specific Sidebar Links
+      const roleSection = document.getElementById('sidebar-role-section');
+      const roleHeading = document.getElementById('sidebar-role-heading');
+      const roleNavEl = document.getElementById('sidebar-role-nav');
+
+      let roleLinks = [];
+      if (user.role === ROLES.ADMIN) {
+        roleHeading.textContent = 'System Admin Controls (US-007)';
+        roleLinks = [
+          { id: 'admin-users', label: 'User Creation & Role Setup', icon: 'fa-users-gear' },
+          { id: 'admin-depts', label: 'Department & Head Setup', icon: 'fa-sitemap' },
+          { id: 'holidays-mgmt', label: 'Festival Holidays Setup', icon: 'fa-umbrella-beach' },
+          { id: 'admin-audit', label: 'Security Access Audit Logs', icon: 'fa-shield-halved' }
+        ];
+      } else if (user.role === ROLES.HR) {
+        roleHeading.textContent = 'HR Operations (US-008)';
+        roleLinks = [
+          { id: 'hr-payroll-mgmt', label: 'Payroll Management', icon: 'fa-money-check-dollar' },
+          { id: 'holidays-mgmt', label: 'Festival Holidays Setup', icon: 'fa-umbrella-beach' }
+        ];
+      }
+
+      if (roleLinks.length > 0) {
+        roleSection.classList.remove('hidden');
+        roleNavEl.innerHTML = roleLinks.map(link => {
+          const active = activeRoute === link.id;
+          return `
+            <button type="button" onclick="navigateTo('${link.id}')"
+              class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold transition ${
+                active
+                  ? 'bg-indigo-600 text-white shadow-md shadow-indigo-950/50'
+                  : 'text-slate-300 hover:bg-slate-800 hover:text-white'
+              }">
+              <i class="fa-solid ${link.icon} w-4 text-center"></i>
+              <span>${link.label}</span>
+            </button>
+          `;
+        }).join('');
+      } else {
+        roleSection.classList.add('hidden');
+      }
+    }
+
+    function navigateTo(route) {
+      // US-003 Session Protection Guard on every route transition
+      const user = getCurrentUser();
+      if (!user) {
+        logoutUser('Unauthorized route access blocked by session guard');
+        return;
+      }
+
+      // Enforce strict RBAC on restricted routes
+      const adminOnlyRoutes = ['admin-users', 'admin-depts', 'admin-audit'];
+      const hrOrAdminRoutes = ['holidays-mgmt'];
+      const hrOnlyRoutes = ['hr-payroll-mgmt'];
+
+      if (adminOnlyRoutes.includes(route) && user.role !== ROLES.ADMIN) {
+        showToast('Access Denied: Restricted to System Administrators.', 'error');
+        return;
+      }
+      if (hrOnlyRoutes.includes(route) && user.role !== ROLES.HR) {
+        showToast('Access Denied: Restricted to HR Managers.', 'error');
+        return;
+      }
+      if (hrOrAdminRoutes.includes(route) && user.role !== ROLES.ADMIN && user.role !== ROLES.HR) {
+        showToast('Access Denied: Restricted to HR & Admin.', 'error');
+        return;
+      }
+
+      activeRoute = route;
+      renderSidebar();
+      if (window.innerWidth < 1024) toggleSidebar(false);
+
+      const container = document.getElementById('main-view-container');
+      const headerActions = document.getElementById('page-header-actions');
+      headerActions.innerHTML = '';
+
+      switch (route) {
+        case 'dashboard':
+          renderDashboardView(user, container, headerActions);
+          break;
+        case 'attendance':
+          renderAttendanceView(user, container, headerActions);
+          break;
+        case 'leave':
+          renderLeaveAndPermissionView(user, container, headerActions);
+          break;
+        case 'notifications':
+          renderNotificationsAndNewsView(user, container, headerActions);
+          break;
+        case 'payroll':
+          renderPayrollViewerView(user, container, headerActions);
+          break;
+        case 'hr-payroll-mgmt':
+          renderHRPayrollManagementView(user, container, headerActions);
+          break;
+        case 'admin-users':
+          renderAdminUserManagementView(user, container, headerActions);
+          break;
+        case 'admin-depts':
+          renderDepartmentSetupView(user, container, headerActions);
+          break;
+        case 'holidays-mgmt':
+          renderHolidayManagerView(user, container, headerActions);
+          break;
+        case 'admin-audit':
+          renderSecurityAuditLogView(user, container, headerActions);
+          break;
+        default:
+          renderDashboardView(user, container, headerActions);
+      }
+    }
+
+    /**
+     * =========================================================================
+     * 7. US-016: LIVE SHIFT SIGN-IN / SIGN-OUT CLOCKING ENGINE
+     * =========================================================================
+     */
+    function updateNavbarClockingUI() {
+      const user = getCurrentUser();
+      if (!user) return;
+      const db = getDB();
+      const todayISO = getTodayISO();
+      const record = db.attendance.find(a => a.userId === user.id && a.date === todayISO);
+
+      const btnIn = document.getElementById('btn-shift-signin');
+      const btnOut = document.getElementById('btn-shift-signout');
+      const sideBadge = document.getElementById('sidebar-shift-badge');
+      const sideTimes = document.getElementById('sidebar-shift-times');
+
+      if (!record || !record.signIn) {
+        btnIn.disabled = false;
+        btnIn.classList.remove('opacity-50', 'cursor-not-allowed');
+        btnOut.disabled = true;
+        btnOut.classList.add('opacity-50', 'cursor-not-allowed');
+        sideBadge.textContent = 'Not Clocked';
+        sideBadge.className = 'px-1.5 py-0.5 rounded text-[10px] font-semibold bg-slate-700 text-slate-300';
+        sideTimes.textContent = 'In: --:-- | Out: --:--';
+      } else if (record.signIn && !record.signOut) {
+        btnIn.disabled = true;
+        btnIn.classList.add('opacity-50', 'cursor-not-allowed');
+        btnOut.disabled = false;
+        btnOut.classList.remove('opacity-50', 'cursor-not-allowed');
+        sideBadge.textContent = record.isLate ? 'Clocked (Late)' : 'Active Shift';
+        sideBadge.className = record.isLate
+          ? 'px-1.5 py-0.5 rounded text-[10px] font-semibold bg-amber-500/20 text-amber-300'
+          : 'px-1.5 py-0.5 rounded text-[10px] font-semibold bg-emerald-500/20 text-emerald-300';
+        sideTimes.textContent = `In: ${record.signIn} | Out: Active`;
+      } else {
+        btnIn.disabled = true;
+        btnIn.classList.add('opacity-50', 'cursor-not-allowed');
+        btnOut.disabled = true;
+        btnOut.classList.add('opacity-50', 'cursor-not-allowed');
+        sideBadge.textContent = 'Shift Done';
+        sideBadge.className = 'px-1.5 py-0.5 rounded text-[10px] font-semibold bg-indigo-500/20 text-indigo-300';
+        sideTimes.textContent = `In: ${record.signIn} | Out: ${record.signOut}`;
+      }
+    }
+
+    function handleShiftSignIn() {
+      const user = getCurrentUser();
+      if (!user) return;
+      const db = getDB();
+      const todayISO = getTodayISO();
+      const now = new Date();
+      const hh = String(now.getHours()).padStart(2, '0');
+      const mm = String(now.getMinutes()).padStart(2, '0');
+      const timeStr = `${hh}:${mm}`;
+
+      const totalMins = now.getHours() * 60 + now.getMinutes();
+      const isLate = totalMins > LATE_THRESHOLD_MINUTES;
+
+      let record = db.attendance.find(a => a.userId === user.id && a.date === todayISO);
+      if (record && record.signIn) {
+        showToast('You have already signed in for today.', 'warning');
+        return;
+      }
+
+      if (!record) {
+        record = {
+          id: `ATT-${user.id}-${todayISO}`,
+          userId: user.id,
+          date: todayISO,
+          status: 'Present',
+          signIn: timeStr,
+          signOut: null,
+          workedMinutes: 0,
+          isLate,
+          remarks: isLate ? 'Clocked in after 09:30 AM (Late Flagged)' : 'On-time shift start'
+        };
+        db.attendance.push(record);
+      } else {
+        record.status = 'Present';
+        record.signIn = timeStr;
+        record.isLate = isLate;
+        record.remarks = isLate ? 'Clocked in after 09:30 AM (Late Flagged)' : 'On-time shift start';
+      }
+
+      saveDB(db);
+      logAudit('SHIFT_SIGN_IN', `${user.name} signed in at ${timeStr} (Late: ${isLate ? 'Yes' : 'No'})`, user);
+      updateNavbarClockingUI();
+      showToast(
+        isLate
+          ? `Signed in at ${timeStr}. Marked as LATE (after 09:30 AM).`
+          : `Signed in on time at ${timeStr}. Have a productive day!`,
+        isLate ? 'warning' : 'success'
+      );
+      if (activeRoute === 'attendance' || activeRoute === 'dashboard') navigateTo(activeRoute);
+    }
+
+    function handleShiftSignOut() {
+      const user = getCurrentUser();
+      if (!user) return;
+      const db = getDB();
+      const todayISO = getTodayISO();
+      const record = db.attendance.find(a => a.userId === user.id && a.date === todayISO);
+
+      if (!record || !record.signIn) {
+        showToast('Please Sign In first before signing out.', 'error');
+        return;
+      }
+      if (record.signOut) {
+        showToast('You have already completed your shift sign-out today.', 'warning');
+        return;
+      }
+
+      const now = new Date();
+      const hh = String(now.getHours()).padStart(2, '0');
+      const mm = String(now.getMinutes()).padStart(2, '0');
+      const outStr = `${hh}:${mm}`;
+
+      const [inH, inM] = record.signIn.split(':').map(Number);
+      const startMins = inH * 60 + inM;
+      const endMins = now.getHours() * 60 + now.getMinutes();
+      const workedMinutes = Math.max(1, endMins - startMins);
+
+      record.signOut = outStr;
+      record.workedMinutes = workedMinutes;
+      saveDB(db);
+
+      logAudit('SHIFT_SIGN_OUT', `${user.name} signed out at ${outStr} (Worked: ${formatDuration(workedMinutes)})`, user);
+      updateNavbarClockingUI();
+      showToast(`Signed out at ${outStr}. Total shift duration: ${formatDuration(workedMinutes)}.`, 'success');
+      if (activeRoute === 'attendance' || activeRoute === 'dashboard') navigateTo(activeRoute);
+    }
+
+    function formatDuration(totalMinutes) {
+      if (!totalMinutes || totalMinutes <= 0) return '0h 00m';
+      const hrs = Math.floor(totalMinutes / 60);
+      const mins = totalMinutes % 60;
+      return `${hrs}h ${String(mins).padStart(2, '0')}m`;
+    }
+
+    /**
+     * =========================================================================
+     * 8. EP-03: DASHBOARD & NEWS VIEW (US-010, US-011, US-012, US-013)
+     * =========================================================================
+     */
+    function renderDashboardView(user, container, headerActions) {
+      document.getElementById('page-epic-badge').textContent = 'EP-03 Dashboard & News';
+      document.getElementById('page-story-badge').textContent = 'US-010 • US-011 • US-012 • US-013';
+      document.getElementById('page-title').textContent = `Welcome, ${user.name.split(' ')[0]}`;
+      document.getElementById('page-subtitle').textContent = `${user.designation} • ${user.role}`;
+
+      const db = getDB();
+      const todayISO = getTodayISO();
+
+      // US-012: HR Broadcast Alert Creator button for HR & Admin
+      if (user.role === ROLES.HR || user.role === ROLES.ADMIN) {
+        headerActions.innerHTML = `
+          <button type="button" onclick="openBroadcastCreatorModal()"
+            class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold shadow-sm transition flex items-center gap-2">
+            <i class="fa-solid fa-bullhorn"></i>
+            <span>Publish HR Broadcast (US-012)</span>
+          </button>
+        `;
+      }
+
+      // Compute Executive KPI Metrics (US-013)
+      const totalHeadcount = db.users.length;
+      const activeUsers = db.users.filter(u => u.status === 'Active').length;
+      const inactiveUsers = db.users.filter(u => u.status !== 'Active').length;
+      const pendingRequests = db.requests.filter(r => r.status === 'Pending').length;
+      const presentToday = db.attendance.filter(a => a.date === todayISO && a.status === 'Present').length;
+
+      // US-013: Executive Admin Dashboard KPI Tiles (shown prominently for Admin & HR, tailored summary for others)
+      let kpiHtml = '';
+      if (user.role === ROLES.ADMIN || user.role === ROLES.HR) {
+        kpiHtml = `
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs">
+              <div class="flex items-center justify-between mb-3">
+                <span class="text-xs font-semibold text-slate-500 uppercase">Total Headcount</span>
+                <div class="w-9 h-9 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center"><i class="fa-solid fa-users"></i></div>
+              </div>
+              <div class="text-2xl font-extrabold text-slate-900">${totalHeadcount}</div>
+              <p class="text-xs text-slate-500 mt-1"><span class="text-emerald-600 font-semibold">${activeUsers} Active</span> • <span class="text-rose-600 font-semibold">${inactiveUsers} Inactive</span></p>
+            </div>
+
+            <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs">
+              <div class="flex items-center justify-between mb-3">
+                <span class="text-xs font-semibold text-slate-500 uppercase">Present Today</span>
+                <div class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center"><i class="fa-solid fa-user-check"></i></div>
+              </div>
+              <div class="text-2xl font-extrabold text-slate-900">${presentToday} <span class="text-sm font-medium text-slate-400">/ ${activeUsers}</span></div>
+              <p class="text-xs text-slate-500 mt-1">Live shift check-ins for ${todayISO}</p>
+            </div>
+
+            <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs">
+              <div class="flex items-center justify-between mb-3">
+                <span class="text-xs font-semibold text-slate-500 uppercase">Pending Requests</span>
+                <div class="w-9 h-9 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center"><i class="fa-solid fa-hourglass-half"></i></div>
+              </div>
+              <div class="text-2xl font-extrabold text-slate-900">${pendingRequests}</div>
+              <p class="text-xs text-slate-500 mt-1">Awaiting HR review & calendar sync</p>
+            </div>
+
+            <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs">
+              <div class="flex items-center justify-between mb-3">
+                <span class="text-xs font-semibold text-slate-500 uppercase">Active Departments</span>
+                <div class="w-9 h-9 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center"><i class="fa-solid fa-sitemap"></i></div>
+              </div>
+              <div class="text-2xl font-extrabold text-slate-900">${db.departments.length}</div>
+              <p class="text-xs text-slate-500 mt-1">${db.holidays.length} scheduled company holidays</p>
+            </div>
+          </div>
+        `;
+      } else {
+        const myAttendance = db.attendance.filter(a => a.userId === user.id && a.status === 'Present');
+        const myPending = db.requests.filter(r => r.userId === user.id && r.status === 'Pending').length;
+        const myApproved = db.requests.filter(r => r.userId === user.id && r.status === 'Approved').length;
+        kpiHtml = `
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-semibold text-slate-500 uppercase">Days Present (Month)</span>
+                <div class="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center"><i class="fa-solid fa-calendar-check"></i></div>
+              </div>
+              <div class="text-2xl font-extrabold text-slate-900">${myAttendance.length} Days</div>
+              <p class="text-xs text-slate-500 mt-1">Use top navbar to clock in/out daily</p>
+            </div>
+            <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-semibold text-slate-500 uppercase">Leave & Permissions</span>
+                <div class="w-8 h-8 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center"><i class="fa-solid fa-clock-rotate-left"></i></div>
+              </div>
+              <div class="text-2xl font-extrabold text-slate-900">${myPending} Pending</div>
+              <p class="text-xs text-slate-500 mt-1">${myApproved} approved requests this cycle</p>
+            </div>
+            <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-semibold text-slate-500 uppercase">Upcoming Holidays</span>
+                <div class="w-8 h-8 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center"><i class="fa-solid fa-umbrella-beach"></i></div>
+              </div>
+              <div class="text-2xl font-extrabold text-slate-900">${db.holidays.length} Holidays</div>
+              <p class="text-xs text-slate-500 mt-1">Synced with your attendance calendar</p>
+            </div>
+          </div>
+        `;
+      }
+
+      // US-010: Dashboard HR Notifications Panel
+      const notifCards = db.notifications.map(n => `
+        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/80 hover:border-indigo-300 transition">
+          <div class="flex items-center justify-between gap-2 mb-1.5">
+            <span class="px-2 py-0.5 rounded-md text-[10px] font-bold uppercase ${
+              n.priority === 'Urgent' ? 'bg-rose-100 text-rose-700' :
+              n.priority === 'Policy' ? 'bg-indigo-100 text-indigo-700' : 'bg-amber-100 text-amber-700'
+            }">${n.priority}</span>
+            <span class="text-[11px] text-slate-400"><i class="fa-regular fa-calendar mr-1"></i>${n.date}</span>
+          </div>
+          <h4 class="text-sm font-bold text-slate-900 mb-1">${n.title}</h4>
+          <p class="text-xs text-slate-600 leading-relaxed">${n.body}</p>
+          <div class="mt-2 text-[11px] text-slate-400">Posted by ${n.author}</div>
+        </div>
+      `).join('');
+
+      // US-011: Corporate News, Events & Upcoming Festival Holidays Panel
+      const newsCards = db.newsEvents.map(ev => `
+        <div class="p-4 rounded-xl border border-slate-200 hover:shadow-xs transition">
+          <div class="flex items-center justify-between mb-1.5">
+            <span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-sky-100 text-sky-700 uppercase">${ev.tag}</span>
+            <span class="text-[11px] font-medium text-slate-500">${ev.date}</span>
+          </div>
+          <h4 class="text-sm font-bold text-slate-900 mb-1">${ev.title}</h4>
+          <p class="text-xs text-slate-600 leading-relaxed">${ev.summary}</p>
+        </div>
+      `).join('');
+
+      const upcomingHolidaysHtml = db.holidays
+        .slice()
+        .sort((a, b) => a.date.localeCompare(b.date))
+        .slice(0, 5)
+        .map(h => `
+          <div class="flex items-center justify-between py-2.5 border-b border-slate-100 last:border-0">
+            <div>
+              <div class="text-xs font-bold text-slate-800">${h.name}</div>
+              <div class="text-[11px] text-slate-500">${h.type}</div>
+            </div>
+            <span class="px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700 text-xs font-semibold">${h.date}</span>
+          </div>
+        `).join('');
+
+      container.innerHTML = `
+        ${kpiHtml}
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <!-- US-010: HR Notifications & Policy Alerts Panel -->
+          <div class="lg:col-span-6 bg-white rounded-2xl border border-slate-200 p-6 shadow-xs flex flex-col">
+            <div class="flex items-center justify-between mb-4">
+              <div class="flex items-center gap-2.5">
+                <div class="w-8 h-8 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center">
+                  <i class="fa-solid fa-bell"></i>
+                </div>
+                <div>
+                  <h3 class="text-base font-bold text-slate-900">HR Notifications & Policy Alerts</h3>
+                  <p class="text-xs text-slate-500">Official announcements & compliance updates (US-010)</p>
+                </div>
+              </div>
+              <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-indigo-50 text-indigo-700">${db.notifications.length} Active</span>
+            </div>
+            <div class="space-y-3 flex-1">
+              ${notifCards || '<p class="text-xs text-slate-400">No active notifications.</p>'}
+            </div>
+          </div>
+
+          <!-- US-011: Corporate News, Events & Festival Holidays Panel -->
+          <div class="lg:col-span-6 space-y-6">
+            <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-xs">
+              <div class="flex items-center gap-2.5 mb-4">
+                <div class="w-8 h-8 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center">
+                  <i class="fa-solid fa-newspaper"></i>
+                </div>
+                <div>
+                  <h3 class="text-base font-bold text-slate-900">Corporate News & Events</h3>
+                  <p class="text-xs text-slate-500">Company milestones & upcoming gatherings (US-011)</p>
+                </div>
+              </div>
+              <div class="space-y-3">
+                ${newsCards}
+              </div>
+            </div>
+
+            <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-xs">
+              <div class="flex items-center justify-between mb-3">
+                <div class="flex items-center gap-2.5">
+                  <div class="w-8 h-8 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center">
+                    <i class="fa-solid fa-umbrella-beach"></i>
+                  </div>
+                  <div>
+                    <h3 class="text-base font-bold text-slate-900">Festival Holiday Calendar</h3>
+                    <p class="text-xs text-slate-500">Synced with organization attendance engine</p>
+                  </div>
+                </div>
+              </div>
+              <div>
+                ${upcomingHolidaysHtml}
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // US-012: HR Broadcast Alert Creator Modal
+    function openBroadcastCreatorModal() {
+      const user = getCurrentUser();
+      if (!user || (user.role !== ROLES.HR && user.role !== ROLES.ADMIN)) return;
+
+      openModal(`
+        <div class="p-6">
+          <div class="flex items-center justify-between pb-4 border-b border-slate-200">
+            <div class="flex items-center gap-2.5">
+              <div class="w-9 h-9 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center">
+                <i class="fa-solid fa-bullhorn"></i>
+              </div>
+              <div>
+                <h3 class="text-base font-bold text-slate-900">Create HR Broadcast Alert (US-012)</h3>
+                <p class="text-xs text-slate-500">Immediately publishes to all employee dashboards</p>
+              </div>
+            </div>
+            <button type="button" onclick="closeModal()" class="text-slate-400 hover:text-slate-600 p-1">
+              <i class="fa-solid fa-xmark text-lg"></i>
+            </button>
+          </div>
+
+          <form id="broadcast-form" class="mt-5 space-y-4">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1.5">Announcement Title *</label>
+              <input type="text" id="bc-title" required placeholder="e.g., Mandatory Annual Security Training"
+                class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1.5">Category / Priority *</label>
+              <select id="bc-priority" class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                <option value="Policy">Policy Update</option>
+                <option value="Important">Important Notice</option>
+                <option value="Urgent">Urgent Alert</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1.5">Message Body *</label>
+              <textarea id="bc-body" rows="4" required placeholder="Enter detailed announcement text..."
+                class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+            </div>
+            <div class="flex items-center justify-end gap-2.5 pt-2">
+              <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl border border-slate-300 text-xs font-semibold text-slate-700 hover:bg-slate-50">Cancel</button>
+              <button type="submit" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold shadow-xs">Publish Broadcast</button>
+            </div>
+          </form>
+        </div>
+      `);
+
+      document.getElementById('broadcast-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const title = document.getElementById('bc-title').value.trim();
+        const priority = document.getElementById('bc-priority').value;
+        const body = document.getElementById('bc-body').value.trim();
+        if (!title || !body) return;
+
+        const db = getDB();
+        db.notifications.unshift({
+          id: 'NOTIF-' + Date.now().toString().slice(-5),
+          title,
+          priority,
+          body,
+          author: `${user.name} (${user.role})`,
+          date: getTodayISO()
+        });
+        saveDB(db);
+        logAudit('HR_BROADCAST_PUBLISHED', `Published broadcast alert: "${title}"`, user);
+        closeModal();
+        showToast('Broadcast alert published to all dashboards!', 'success');
+        navigateTo(activeRoute);
+      });
+    }
+
+    function renderNotificationsAndNewsView(user, container, headerActions) {
+      renderDashboardView(user, container, headerActions);
+      document.getElementById('page-title').textContent = 'Notifications & Corporate News';
+    }
+
+    /**
+     * =========================================================================
+     * 9. EP-04: ATTENDANCE ENGINE (US-014, US-015, US-016, US-017, US-018)
+     * =========================================================================
+     */
+    function renderAttendanceView(user, container, headerActions) {
+      document.getElementById('page-epic-badge').textContent = 'EP-04 Attendance Engine';
+      document.getElementById('page-story-badge').textContent = 'US-014 • US-015 • US-016 • US-017 • US-018';
+      document.getElementById('page-title').textContent = 'Attendance & Shift Timekeeping';
+      document.getElementById('page-subtitle').textContent = 'Interactive monthly calendar, shift logs, and organization availability monitors.';
+
+      const db = getDB();
+      const monthNames = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+
+      // Month Navigation Controls
+      headerActions.innerHTML = `
+        <div class="flex items-center gap-2 bg-white border border-slate-200 rounded-xl p-1 shadow-xs">
+          <button type="button" onclick="changeCalendarMonth(-1)" class="px-3 py-1.5 rounded-lg hover:bg-slate-100 text-xs font-semibold text-slate-700">
+            <i class="fa-solid fa-chevron-left"></i>
+          </button>
+          <span class="px-3 text-xs font-bold text-slate-900 min-w-[120px] text-center">${monthNames[selectedCalendarMonth]} ${selectedCalendarYear}</span>
+          <button type="button" onclick="changeCalendarMonth(1)" class="px-3 py-1.5 rounded-lg hover:bg-slate-100 text-xs font-semibold text-slate-700">
+            <i class="fa-solid fa-chevron-right"></i>
+          </button>
+        </div>
+      `;
+
+      // US-017: HR Organization-Wide Attendance Monitor
+      let hrMonitorHtml = '';
+      if (user.role === ROLES.HR || user.role === ROLES.ADMIN) {
+        hrMonitorHtml = buildHRAttendanceMonitorHTML(db);
+      }
+
+      // US-018: Dept Head Team Availability Monitor
+      let deptHeadMonitorHtml = '';
+      if (user.role === ROLES.HEAD) {
+        deptHeadMonitorHtml = buildDeptHeadAvailabilityHTML(user, db);
+      }
+
+      // US-014: Interactive Monthly Attendance Calendar for Current User
+      const calendarHtml = buildMonthlyCalendarHTML(user, db, selectedCalendarYear, selectedCalendarMonth);
+
+      // US-015: Detailed Daily Attendance Log Grid for Current User
+      const logGridHtml = buildDailyAttendanceLogHTML(user, db, selectedCalendarYear, selectedCalendarMonth);
+
+      container.innerHTML = `
+        ${hrMonitorHtml}
+        ${deptHeadMonitorHtml}
+        ${calendarHtml}
+        ${logGridHtml}
+      `;
+
+      // Wire HR filter listeners if present
+      if (user.role === ROLES.HR || user.role === ROLES.ADMIN) {
+        const dateFilter = document.getElementById('hr-att-date-filter');
+        const deptFilter = document.getElementById('hr-att-dept-filter');
+        if (dateFilter && deptFilter) {
+          dateFilter.addEventListener('change', refreshHRAttendanceRows);
+          deptFilter.addEventListener('change', refreshHRAttendanceRows);
+        }
+      }
+    }
+
+    function changeCalendarMonth(delta) {
+      selectedCalendarMonth += delta;
+      if (selectedCalendarMonth < 0) {
+        selectedCalendarMonth = 11;
+        selectedCalendarYear--;
+      } else if (selectedCalendarMonth > 11) {
+        selectedCalendarMonth = 0;
+        selectedCalendarYear++;
+      }
+      navigateTo('attendance');
+    }
+
+    // US-014: Monthly Calendar Grid Builder
+    function buildMonthlyCalendarHTML(user, db, year, month) {
+      const firstDayWeekday = new Date(year, month, 1).getDay();
+      const daysInMonth = new Date(year, month + 1, 0).getDate();
+      const todayISO = getTodayISO();
+
+      const statusStyles = {
+        Present: 'bg-emerald-100 text-emerald-800 border-emerald-200',
+        Leave: 'bg-amber-100 text-amber-800 border-amber-200',
+        Absent: 'bg-rose-100 text-rose-800 border-rose-200',
+        'Half Day': 'bg-orange-100 text-orange-800 border-orange-200',
+        Permission: 'bg-purple-100 text-purple-800 border-purple-200',
+        Holiday: 'bg-sky-100 text-sky-800 border-sky-200'
+      };
+
+      let cells = '';
+      for (let empty = 0; empty < firstDayWeekday; empty++) {
+        cells += `<div class="min-h-[82px] bg-slate-50/60 border border-slate-100 rounded-xl"></div>`;
+      }
+
+      for (let d = 1; d <= daysInMonth; d++) {
+        const iso = formatDateISO(year, month, d);
+        const dayOfWeek = new Date(year, month, d).getDay();
+        const holiday = db.holidays.find(h => h.date === iso);
+        const att = db.attendance.find(a => a.userId === user.id && a.date === iso);
+        const isToday = iso === todayISO;
+
+        let badgeHtml = '';
+        if (holiday) {
+          badgeHtml = `<span class="inline-block px-2 py-0.5 rounded-md text-[10px] font-bold border ${statusStyles.Holiday} truncate max-w-full" title="${holiday.name}">Holiday: ${holiday.name}</span>`;
+        } else if (att) {
+          const cls = statusStyles[att.status] || 'bg-slate-100 text-slate-700';
+          badgeHtml = `
+            <span class="inline-block px-2 py-0.5 rounded-md text-[10px] font-bold border ${cls}">${att.status}</span>
+            ${att.isLate ? '<span class="inline-block ml-1 px-1.5 py-0.5 rounded text-[9px] font-bold bg-rose-600 text-white">LATE</span>' : ''}
+            ${att.signIn ? `<div class="text-[10px] text-slate-500 mt-1 tabular-nums">${att.signIn} - ${att.signOut || 'Active'}</div>` : ''}
+          `;
+        } else if (dayOfWeek === 0) {
+          badgeHtml = `<span class="text-[10px] font-medium text-slate-400">Weekly Off</span>`;
+        }
+
+        cells += `
+          <div class="min-h-[82px] p-2 rounded-xl border ${isToday ? 'border-indigo-500 ring-2 ring-indigo-100 bg-indigo-50/20' : 'border-slate-200 bg-white'} flex flex-col justify-between">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold ${isToday ? 'text-indigo-700' : 'text-slate-700'}">${d}</span>
+              ${isToday ? '<span class="text-[9px] font-bold uppercase text-indigo-600">Today</span>' : ''}
+            </div>
+            <div class="mt-1">${badgeHtml}</div>
+          </div>
+        `;
+      }
+
+      return `
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-xs">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+            <div>
+              <h3 class="text-base font-bold text-slate-900">Personal Monthly Attendance Calendar (US-014)</h3>
+              <p class="text-xs text-slate-500">Visual status mapping synced with shift clock-ins, holidays, and HR leave decisions</p>
+            </div>
+            <div class="flex flex-wrap gap-1.5 text-[10px] font-bold">
+              <span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800">Present</span>
+              <span class="px-2 py-0.5 rounded bg-amber-100 text-amber-800">Leave</span>
+              <span class="px-2 py-0.5 rounded bg-rose-100 text-rose-800">Absent</span>
+              <span class="px-2 py-0.5 rounded bg-purple-100 text-purple-800">Permission</span>
+              <span class="px-2 py-0.5 rounded bg-sky-100 text-sky-800">Holiday</span>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-7 gap-2 text-center text-[11px] font-bold text-slate-500 uppercase mb-2">
+            <div>Sun</div><div>Mon</div><div>Tue</div><div>Wed</div><div>Thu</div><div>Fri</div><div>Sat</div>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-7 gap-2">
+            ${cells}
+          </div>
+        </div>
+      `;
+    }
+
+    // US-015: Detailed Daily Attendance Log Grid
+    function buildDailyAttendanceLogHTML(user, db, year, month) {
+      const monthPrefix = `${year}-${String(month + 1).padStart(2, '0')}`;
+      const dayNames = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+
+      const records = db.attendance
+        .filter(a => a.userId === user.id && a.date.startsWith(monthPrefix))
+        .sort((a, b) => b.date.localeCompare(a.date));
+
+      const rows = records.map(r => {
+        const dayName = dayNames[new Date(r.date + 'T00:00:00').getDay()];
+        const statusBadge = {
+          Present: 'bg-emerald-100 text-emerald-800',
+          Leave: 'bg-amber-100 text-amber-800',
+          Absent: 'bg-rose-100 text-rose-800',
+          'Half Day': 'bg-orange-100 text-orange-800',
+          Permission: 'bg-purple-100 text-purple-800'
+        }[r.status] || 'bg-slate-100 text-slate-700';
+
+        return `
+          <tr class="hover:bg-slate-50/80 transition">
+            <td class="px-4 py-3 text-xs font-semibold text-slate-900 tabular-nums">${r.date}</td>
+            <td class="px-4 py-3 text-xs text-slate-600">${dayName}</td>
+            <td class="px-4 py-3"><span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold ${statusBadge}">${r.status}</span></td>
+            <td class="px-4 py-3 text-xs text-slate-700 tabular-nums">${r.signIn || '—'}</td>
+            <td class="px-4 py-3 text-xs text-slate-700 tabular-nums">${r.signOut || (r.signIn ? '<span class="text-emerald-600 font-semibold">Active</span>' : '—')}</td>
+            <td class="px-4 py-3 text-xs font-semibold text-slate-800 tabular-nums">${formatDuration(r.workedMinutes)}</td>
+            <td class="px-4 py-3">
+              ${r.isLate
+                ? '<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-rose-100 text-rose-700">LATE (&gt;09:30)</span>'
+                : '<span class="text-xs text-slate-400">On Time</span>'}
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      return `
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+          <div class="p-5 sm:p-6 border-b border-slate-200 flex items-center justify-between">
+            <div>
+              <h3 class="text-base font-bold text-slate-900">Detailed Daily Attendance Log Grid (US-015)</h3>
+              <p class="text-xs text-slate-500">Line-by-line shift timestamps, computed duration, and punctuality flags</p>
+            </div>
+            <span class="text-xs font-bold text-slate-600">${records.length} Logged Entries</span>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold uppercase text-slate-500">
+                  <th class="px-4 py-3">Date</th>
+                  <th class="px-4 py-3">Day</th>
+                  <th class="px-4 py-3">Status</th>
+                  <th class="px-4 py-3">Sign-In</th>
+                  <th class="px-4 py-3">Sign-Out</th>
+                  <th class="px-4 py-3">Worked Hours</th>
+                  <th class="px-4 py-3">Late Flag</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100">
+                ${rows || '<tr><td colspan="7" class="px-4 py-8 text-center text-xs text-slate-400">No attendance records logged for this month.</td></tr>'}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    // US-017: HR Organization-Wide Attendance Monitor
+    function buildHRAttendanceMonitorHTML(db) {
+      const todayISO = getTodayISO();
+      const deptOptions = db.departments.map(d => `<option value="${d.id}">${d.name}</option>`).join('');
+
+      return `
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+          <div class="p-5 sm:p-6 border-b border-slate-200 flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div>
+              <span class="inline-block px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-100 text-emerald-800 uppercase mb-1">HR Organization Monitor (US-017)</span>
+              <h3 class="text-base font-bold text-slate-900">Company-Wide Daily Attendance & Status Override</h3>
+              <p class="text-xs text-slate-500">Inspect employee clocking across departments and override statuses if needed</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2.5">
+              <input type="date" id="hr-att-date-filter" value="${todayISO}"
+                class="px-3 py-2 text-xs font-medium border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+              <select id="hr-att-dept-filter"
+                class="px-3 py-2 text-xs font-medium border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                <option value="ALL">All Departments</option>
+                ${deptOptions}
+              </select>
+            </div>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold uppercase text-slate-500">
+                  <th class="px-4 py-3">Employee</th>
+                  <th class="px-4 py-3">Department</th>
+                  <th class="px-4 py-3">Date</th>
+                  <th class="px-4 py-3">Clock In / Out</th>
+                  <th class="px-4 py-3">Current Status</th>
+                  <th class="px-4 py-3">HR Status Override</th>
+                </tr>
+              </thead>
+              <tbody id="hr-att-monitor-tbody" class="divide-y divide-slate-100">
+                ${renderHRAttendanceRowsHTML(db, todayISO, 'ALL')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    function refreshHRAttendanceRows() {
+      const db = getDB();
+      const dateVal = document.getElementById('hr-att-date-filter').value || getTodayISO();
+      const deptVal = document.getElementById('hr-att-dept-filter').value || 'ALL';
+      document.getElementById('hr-att-monitor-tbody').innerHTML = renderHRAttendanceRowsHTML(db, dateVal, deptVal);
+    }
+
+    function renderHRAttendanceRowsHTML(db, targetDate, deptId) {
+      const activeEmployees = db.users.filter(u => u.status === 'Active' && (deptId === 'ALL' || u.departmentId === deptId));
+
+      return activeEmployees.map(emp => {
+        const dept = db.departments.find(d => d.id === emp.departmentId);
+        const rec = db.attendance.find(a => a.userId === emp.id && a.date === targetDate);
+        const currentStatus = rec ? rec.status : 'Not Clocked';
+
+        const badgeColor = {
+          Present: 'bg-emerald-100 text-emerald-800',
+          Leave: 'bg-amber-100 text-amber-800',
+          Absent: 'bg-rose-100 text-rose-800',
+          'Half Day': 'bg-orange-100 text-orange-800',
+          Permission: 'bg-purple-100 text-purple-800',
+          'Not Clocked': 'bg-slate-100 text-slate-600'
+        }[currentStatus] || 'bg-slate-100 text-slate-600';
+
+        return `
+          <tr class="hover:bg-slate-50/70">
+            <td class="px-4 py-3">
+              <div class="text-xs font-bold text-slate-900">${emp.name}</div>
+              <div class="text-[11px] text-slate-500">${emp.empCode} • ${emp.role}</div>
+            </td>
+            <td class="px-4 py-3 text-xs text-slate-600">${dept ? dept.name : '—'}</td>
+            <td class="px-4 py-3 text-xs text-slate-600 tabular-nums">${targetDate}</td>
+            <td class="px-4 py-3 text-xs text-slate-700 tabular-nums">${rec && rec.signIn ? `${rec.signIn} - ${rec.signOut || 'Active'}` : '—'}</td>
+            <td class="px-4 py-3"><span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold ${badgeColor}">${currentStatus}</span></td>
+            <td class="px-4 py-3">
+              <select onchange="overrideEmployeeAttendance('${emp.id}', '${targetDate}', this.value)"
+                class="px-2.5 py-1.5 text-xs border border-slate-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                <option value="">Set Status...</option>
+                <option value="Present">Present</option>
+                <option value="Half Day">Half Day</option>
+                <option value="Leave">Leave</option>
+                <option value="Permission">Permission</option>
+                <option value="Absent">Absent</option>
+              </select>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function overrideEmployeeAttendance(targetUserId, targetDate, newStatus) {
+      if (!newStatus) return;
+      const actor = getCurrentUser();
+      const db = getDB();
+      const targetUser = db.users.find(u => u.id === targetUserId);
+      let rec = db.attendance.find(a => a.userId === targetUserId && a.date === targetDate);
+
+      if (!rec) {
+        rec = {
+          id: `ATT-${targetUserId}-${targetDate}`,
+          userId: targetUserId,
+          date: targetDate,
+          status: newStatus,
+          signIn: newStatus === 'Present' ? '09:15' : null,
+          signOut: newStatus === 'Present' ? '18:00' : null,
+          workedMinutes: newStatus === 'Present' ? 525 : 0,
+          isLate: false,
+          remarks: `HR Status Override by ${actor.name}`
+        };
+        db.attendance.push(rec);
+      } else {
+        rec.status = newStatus;
+        rec.remarks = `HR Status Override by ${actor.name}`;
+      }
+
+      saveDB(db);
+      logAudit('ATTENDANCE_OVERRIDE', `HR overrode ${targetUser.name}'s attendance on ${targetDate} to ${newStatus}`, actor);
+      showToast(`Updated ${targetUser.name}'s status on ${targetDate} to ${newStatus}.`, 'success');
+      if (targetUserId === actor.id) {
+        navigateTo('attendance');
+      } else {
+        refreshHRAttendanceRows();
+      }
+    }
+
+    // US-018: Dept Head Team Availability Monitor
+    function buildDeptHeadAvailabilityHTML(headUser, db) {
+      const todayISO = getTodayISO();
+      const dept = db.departments.find(d => d.id === headUser.departmentId);
+      const teamMembers = db.users.filter(u => u.departmentId === headUser.departmentId && u.status === 'Active');
+
+      const cards = teamMembers.map(member => {
+        const rec = db.attendance.find(a => a.userId === member.id && a.date === todayISO);
+        const status = rec ? rec.status : 'Not Clocked In';
+        const isAvailable = status === 'Present';
+
+        return `
+          <div class="p-4 rounded-xl border border-slate-200 bg-slate-50/50 flex items-center justify-between gap-3">
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full ${isAvailable ? 'bg-emerald-500' : 'bg-amber-500'}"></span>
+                <span class="text-xs font-bold text-slate-900">${member.name}</span>
+              </div>
+              <p class="text-[11px] text-slate-500 mt-0.5">${member.designation}</p>
+              <p class="text-[11px] text-slate-600 mt-1 tabular-nums">
+                ${rec && rec.signIn ? `In: ${rec.signIn} ${rec.isLate ? '(Late)' : ''}` : 'No shift timestamp yet'}
+              </p>
+            </div>
+            <span class="px-2.5 py-1 rounded-full text-[10px] font-bold ${
+              isAvailable ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'
+            }">${status}</span>
+          </div>
+        `;
+      }).join('');
+
+      return `
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-xs">
+          <div class="mb-4">
+            <span class="inline-block px-2 py-0.5 rounded text-[10px] font-bold bg-amber-100 text-amber-800 uppercase mb-1">Dept Head Team View (US-018)</span>
+            <h3 class="text-base font-bold text-slate-900">Team Availability Monitor — ${dept ? dept.name : 'Department'}</h3>
+            <p class="text-xs text-slate-500">Real-time shift presence for your direct team members on ${todayISO}</p>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+            ${cards}
+          </div>
+        </div>
+      `;
+    }
+
+    /**
+     * =========================================================================
+     * 10. EP-05: LEAVE & SHORT PERMISSION ENGINE (US-019, US-020, US-021, US-022, US-023)
+     * =========================================================================
+     */
+    function renderLeaveAndPermissionView(user, container, headerActions) {
+      document.getElementById('page-epic-badge').textContent = 'EP-05 Leave & Permission';
+      document.getElementById('page-story-badge').textContent = 'US-019 • US-020 • US-021 • US-022 • US-023';
+      document.getElementById('page-title').textContent = 'Leave & Short Permission Center';
+      document.getElementById('page-subtitle').textContent = 'Apply for time off, track personal approvals, and sync attendance automatically.';
+
+      headerActions.innerHTML = `
+        <button type="button" onclick="openShortPermissionModal()"
+          class="px-4 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-xs font-semibold shadow-sm transition flex items-center gap-2">
+          <i class="fa-solid fa-stopwatch"></i>
+          <span>Request Short Permission (Max 2 Hrs)</span>
+        </button>
+      `;
+
+      const db = getDB();
+
+      // US-022: HR Request Decision & Attendance Sync Console (HR Manager ONLY)
+      let hrApprovalConsoleHtml = '';
+      if (user.role === ROLES.HR) {
+        const allRequests = db.requests.slice().sort((a, b) => (a.status === 'Pending' ? -1 : 1));
+        const hrRows = allRequests.map(req => {
+          const applicant = db.users.find(u => u.id === req.userId);
+          const dept = applicant ? db.departments.find(d => d.id === applicant.departmentId) : null;
+          const badge = {
+            Pending: 'bg-amber-100 text-amber-800',
+            Approved: 'bg-emerald-100 text-emerald-800',
+            Rejected: 'bg-rose-100 text-rose-800'
+          }[req.status];
+
+          const periodStr = req.category === 'Permission'
+            ? `${req.startDate} (${req.startTime} - ${req.endTime})`
+            : `${req.startDate} to ${req.endDate}`;
+
+          return `
+            <tr class="hover:bg-slate-50/70">
+              <td class="px-4 py-3">
+                <div class="text-xs font-bold text-slate-900">${applicant ? applicant.name : 'Unknown'}</div>
+                <div class="text-[11px] text-slate-500">${dept ? dept.name : ''}</div>
+              </td>
+              <td class="px-4 py-3">
+                <span class="px-2 py-0.5 rounded text-[10px] font-bold ${req.category === 'Permission' ? 'bg-purple-100 text-purple-700' : 'bg-indigo-100 text-indigo-700'}">
+                  ${req.leaveType}
+                </span>
+              </td>
+              <td class="px-4 py-3 text-xs text-slate-700 tabular-nums">${periodStr}</td>
+              <td class="px-4 py-3 text-xs text-slate-600 max-w-xs truncate" title="${req.reason}">${req.reason}</td>
+              <td class="px-4 py-3"><span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold ${badge}">${req.status}</span></td>
+              <td class="px-4 py-3">
+                ${req.status === 'Pending' ? `
+                  <div class="flex items-center gap-1.5">
+                    <button type="button" onclick="processHRRequestDecision('${req.id}', 'Approved')"
+                      class="px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-semibold transition">
+                      <i class="fa-solid fa-check mr-1"></i>Approve
+                    </button>
+                    <button type="button" onclick="processHRRequestDecision('${req.id}', 'Rejected')"
+                      class="px-2.5 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-[11px] font-semibold transition">
+                      <i class="fa-solid fa-xmark mr-1"></i>Reject
+                    </button>
+                  </div>
+                ` : `<span class="text-[11px] text-slate-400">Synced (${req.reviewedBy || 'HR'})</span>`}
+              </td>
+            </tr>
+          `;
+        }).join('');
+
+        hrApprovalConsoleHtml = `
+          <div class="bg-white rounded-2xl border-2 border-emerald-200 shadow-xs overflow-hidden">
+            <div class="p-5 sm:p-6 bg-emerald-50/50 border-b border-emerald-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div>
+                <span class="inline-block px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-600 text-white uppercase mb-1">HR Decision Authority (US-022)</span>
+                <h3 class="text-base font-bold text-slate-900">Organization Leave & Permission Approval Console</h3>
+                <p class="text-xs text-slate-600">BRD Sync Rule: <strong>Approved</strong> marks calendar as Leave/Permission; <strong>Rejected</strong> marks day as Absent.</p>
+              </div>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold uppercase text-slate-500">
+                    <th class="px-4 py-3">Applicant</th>
+                    <th class="px-4 py-3">Type</th>
+                    <th class="px-4 py-3">Duration / Slot</th>
+                    <th class="px-4 py-3">Reason</th>
+                    <th class="px-4 py-3">Status</th>
+                    <th class="px-4 py-3">HR Decision</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                  ${hrRows}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        `;
+      }
+
+      // US-023: Dept Head Read-Only Request Tracker (Strict BRD Rule: Zero Approve/Reject triggers)
+      let deptHeadReadOnlyHtml = '';
+      if (user.role === ROLES.HEAD) {
+        const teamIds = db.users.filter(u => u.departmentId === user.departmentId).map(u => u.id);
+        const teamReqs = db.requests.filter(r => teamIds.includes(r.userId));
+        const rows = teamReqs.map(req => {
+          const applicant = db.users.find(u => u.id === req.userId);
+          const badge = {
+            Pending: 'bg-amber-100 text-amber-800',
+            Approved: 'bg-emerald-100 text-emerald-800',
+            Rejected: 'bg-rose-100 text-rose-800'
+          }[req.status];
+
+          return `
+            <tr class="hover:bg-slate-50/70">
+              <td class="px-4 py-3 text-xs font-bold text-slate-900">${applicant ? applicant.name : 'Team Member'}</td>
+              <td class="px-4 py-3 text-xs text-slate-700">${req.leaveType}</td>
+              <td class="px-4 py-3 text-xs text-slate-600 tabular-nums">${req.category === 'Permission' ? `${req.startDate} (${req.startTime}-${req.endTime})` : `${req.startDate} to ${req.endDate}`}</td>
+              <td class="px-4 py-3 text-xs text-slate-600">${req.reason}</td>
+              <td class="px-4 py-3"><span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold ${badge}">${req.status}</span></td>
+              <td class="px-4 py-3 text-[11px] text-slate-400 italic"><i class="fa-solid fa-eye mr-1"></i>Read-Only (HR Managed)</td>
+            </tr>
+          `;
+        }).join('');
+
+        deptHeadReadOnlyHtml = `
+          <div class="bg-white rounded-2xl border border-amber-200 shadow-xs overflow-hidden">
+            <div class="p-5 sm:p-6 bg-amber-50/40 border-b border-amber-200">
+              <span class="inline-block px-2 py-0.5 rounded text-[10px] font-bold bg-amber-100 text-amber-800 uppercase mb-1">Dept Head Read-Only Tracker (US-023)</span>
+              <h3 class="text-base font-bold text-slate-900">Department Team Leave & Permission Tracker</h3>
+              <p class="text-xs text-slate-600">Visibility into your team's leave schedule. Approval authority rests exclusively with HR Management.</p>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold uppercase text-slate-500">
+                    <th class="px-4 py-3">Team Member</th>
+                    <th class="px-4 py-3">Request Type</th>
+                    <th class="px-4 py-3">Dates / Time</th>
+                    <th class="px-4 py-3">Reason</th>
+                    <th class="px-4 py-3">HR Status</th>
+                    <th class="px-4 py-3">Governance</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                  ${rows || '<tr><td colspan="6" class="px-4 py-6 text-center text-xs text-slate-400">No requests submitted by your department team yet.</td></tr>'}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        `;
+      }
+
+      // US-019: Digital Leave Application Form + US-021: Personal Request History Console
+      const myRequests = db.requests.filter(r => r.userId === user.id).slice().reverse();
+      const myHistoryRows = myRequests.map(req => {
+        const badge = {
+          Pending: 'bg-amber-100 text-amber-800',
+          Approved: 'bg-emerald-100 text-emerald-800',
+          Rejected: 'bg-rose-100 text-rose-800'
+        }[req.status];
+
+        return `
+          <tr class="hover:bg-slate-50/80">
+            <td class="px-4 py-3 text-xs font-bold text-slate-800">${req.leaveType}</td>
+            <td class="px-4 py-3 text-xs text-slate-600 tabular-nums">
+              ${req.category === 'Permission' ? `${req.startDate} (${req.startTime} - ${req.endTime})` : `${req.startDate} → ${req.endDate}`}
+            </td>
+            <td class="px-4 py-3 text-xs text-slate-600 max-w-xs truncate" title="${req.reason}">${req.reason}</td>
+            <td class="px-4 py-3"><span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold ${badge}">${req.status}</span></td>
+          </tr>
+        `;
+      }).join('');
+
+      container.innerHTML = `
+        ${hrApprovalConsoleHtml}
+        ${deptHeadReadOnlyHtml}
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <!-- US-019: Digital Leave Application Form -->
+          <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 p-6 shadow-xs">
+            <div class="flex items-center gap-2.5 mb-4">
+              <div class="w-9 h-9 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center">
+                <i class="fa-solid fa-paper-plane"></i>
+              </div>
+              <div>
+                <h3 class="text-base font-bold text-slate-900">Apply for Leave (US-019)</h3>
+                <p class="text-xs text-slate-500">Submit formal leave request for HR review</p>
+              </div>
+            </div>
+
+            <form id="leave-apply-form" class="space-y-4">
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1.5">Leave Type *</label>
+                <select id="leave-type" required class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                  <option value="Privilege Leave">Privilege / Annual Leave</option>
+                  <option value="Sick Leave">Sick / Medical Leave</option>
+                  <option value="Casual Leave">Casual Leave</option>
+                </select>
+              </div>
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700 mb-1.5">Start Date *</label>
+                  <input type="date" id="leave-start" required value="${getTodayISO()}"
+                    class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700 mb-1.5">End Date *</label>
+                  <input type="date" id="leave-end" required value="${getTodayISO()}"
+                    class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+                </div>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1.5">Reason for Leave *</label>
+                <textarea id="leave-reason" rows="3" required placeholder="Provide context for your leave application..."
+                  class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+              </div>
+              <button type="submit" class="w-full py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold shadow-xs transition">
+                Submit Leave Application
+              </button>
+            </form>
+          </div>
+
+          <!-- US-021: Personal Request History Console -->
+          <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden flex flex-col">
+            <div class="p-6 border-b border-slate-200 flex items-center justify-between">
+              <div>
+                <h3 class="text-base font-bold text-slate-900">Personal Request History Console (US-021)</h3>
+                <p class="text-xs text-slate-500">Track your leave & short permission approval statuses</p>
+              </div>
+              <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-700">${myRequests.length} Total</span>
+            </div>
+            <div class="overflow-x-auto flex-1">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold uppercase text-slate-500">
+                    <th class="px-4 py-3">Category</th>
+                    <th class="px-4 py-3">Dates / Window</th>
+                    <th class="px-4 py-3">Reason</th>
+                    <th class="px-4 py-3">Status</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                  ${myHistoryRows || '<tr><td colspan="4" class="px-4 py-8 text-center text-xs text-slate-400">You have not submitted any leave or permission requests yet.</td></tr>'}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      `;
+
+      // Handle Leave Submission (US-019)
+      document.getElementById('leave-apply-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const leaveType = document.getElementById('leave-type').value;
+        const startDate = document.getElementById('leave-start').value;
+        const endDate = document.getElementById('leave-end').value;
+        const reason = document.getElementById('leave-reason').value.trim();
+
+        if (!startDate || !endDate || !reason) {
+          showToast('All mandatory leave fields must be completed.', 'error');
+          return;
+        }
+        if (endDate < startDate) {
+          showToast('End Date cannot be earlier than Start Date.', 'error');
+          return;
+        }
+
+        const db = getDB();
+        db.requests.push({
+          id: 'REQ-' + Date.now().toString().slice(-5),
+          userId: user.id,
+          category: 'Leave',
+          leaveType,
+          startDate,
+          endDate,
+          startTime: null,
+          endTime: null,
+          reason,
+          status: 'Pending',
+          reviewedBy: null,
+          createdAt: getTodayISO()
+        });
+        saveDB(db);
+        logAudit('LEAVE_SUBMITTED', `${user.name} submitted ${leaveType} (${startDate} to ${endDate})`, user);
+        showToast('Leave application submitted successfully!', 'success');
+        navigateTo('leave');
+      });
+    }
+
+    // US-020: Short Permission Request Modal (Enforces Max 2 Hours Constraint)
+    function openShortPermissionModal() {
+      const user = getCurrentUser();
+      if (!user) return;
+
+      openModal(`
+        <div class="p-6">
+          <div class="flex items-center justify-between pb-4 border-b border-slate-200">
+            <div class="flex items-center gap-2.5">
+              <div class="w-9 h-9 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center">
+                <i class="fa-solid fa-stopwatch"></i>
+              </div>
+              <div>
+                <h3 class="text-base font-bold text-slate-900">Short Permission Request (US-020)</h3>
+                <p class="text-xs text-slate-500">Strictly capped at maximum 2 hours (120 minutes)</p>
+              </div>
+            </div>
+            <button type="button" onclick="closeModal()" class="text-slate-400 hover:text-slate-600 p-1">
+              <i class="fa-solid fa-xmark text-lg"></i>
+            </button>
+          </div>
+
+          <form id="permission-form" class="mt-5 space-y-4">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1.5">Permission Date *</label>
+              <input type="date" id="perm-date" required value="${getTodayISO()}"
+                class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-purple-500" />
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1.5">Start Time *</label>
+                <input type="time" id="perm-start" required value="15:00"
+                  class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-purple-500" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1.5">End Time * (Max +2h)</label>
+                <input type="time" id="perm-end" required value="17:00"
+                  class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-purple-500" />
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1.5">Business / Personal Reason *</label>
+              <textarea id="perm-reason" rows="3" required placeholder="State reason for short permission..."
+                class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-purple-500"></textarea>
+            </div>
+            <div class="flex items-center justify-end gap-2.5 pt-2">
+              <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl border border-slate-300 text-xs font-semibold text-slate-700 hover:bg-slate-50">Cancel</button>
+              <button type="submit" class="px-4 py-2 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-xs font-semibold shadow-xs">Submit Permission</button>
+            </div>
+          </form>
+        </div>
+      `);
+
+      document.getElementById('permission-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const dateVal = document.getElementById('perm-date').value;
+        const startVal = document.getElementById('perm-start').value;
+        const endVal = document.getElementById('perm-end').value;
+        const reasonVal = document.getElementById('perm-reason').value.trim();
+
+        const [sH, sM] = startVal.split(':').map(Number);
+        const [eH, eM] = endVal.split(':').map(Number);
+        const diffMinutes = (eH * 60 + eM) - (sH * 60 + sM);
+
+        if (diffMinutes <= 0) {
+          showToast('End Time must be later than Start Time.', 'error');
+          return;
+        }
+        if (diffMinutes > 120) {
+          showToast(`Duration is ${diffMinutes} mins. Short Permission cannot exceed 2 hours (120 mins).`, 'error');
+          return;
+        }
+
+        const db = getDB();
+        db.requests.push({
+          id: 'REQ-' + Date.now().toString().slice(-5),
+          userId: user.id,
+          category: 'Permission',
+          leaveType: 'Short Permission',
+          startDate: dateVal,
+          endDate: dateVal,
+          startTime: startVal,
+          endTime: endVal,
+          reason: reasonVal,
+          status: 'Pending',
+          reviewedBy: null,
+          createdAt: getTodayISO()
+        });
+        saveDB(db);
+        logAudit('PERMISSION_SUBMITTED', `${user.name} requested short permission on ${dateVal} (${startVal}-${endVal})`, user);
+        closeModal();
+        showToast('Short permission request submitted for HR approval!', 'success');
+        navigateTo('leave');
+      });
+    }
+
+    // US-022: HR Request Decision & Automatic Attendance Calendar Sync
+    function processHRRequestDecision(requestId, decision) {
+      const hrUser = getCurrentUser();
+      if (!hrUser || hrUser.role !== ROLES.HR) {
+        showToast('Only HR Managers are authorized to approve or reject requests.', 'error');
+        return;
+      }
+
+      const db = getDB();
+      const req = db.requests.find(r => r.id === requestId);
+      if (!req) return;
+
+      req.status = decision;
+      req.reviewedBy = hrUser.name;
+
+      // BRD Rule: Approved -> updates calendar to Leave/Permission; Rejected -> updates calendar to Absent
+      const syncStatus = decision === 'Approved'
+        ? (req.category === 'Permission' ? 'Permission' : 'Leave')
+        : 'Absent';
+
+      const start = new Date(req.startDate + 'T00:00:00');
+      const end = new Date(req.endDate + 'T00:00:00');
+
+      for (let dt = new Date(start); dt <= end; dt.setDate(dt.getDate() + 1)) {
+        const iso = formatDateISO(dt.getFullYear(), dt.getMonth(), dt.getDate());
+        let att = db.attendance.find(a => a.userId === req.userId && a.date === iso);
+        if (!att) {
+          db.attendance.push({
+            id: `ATT-${req.userId}-${iso}`,
+            userId: req.userId,
+            date: iso,
+            status: syncStatus,
+            signIn: null,
+            signOut: null,
+            workedMinutes: 0,
+            isLate: false,
+            remarks: `Auto-synced from HR ${decision} decision (${req.leaveType})`
+          });
+        } else {
+          att.status = syncStatus;
+          att.remarks = `Auto-synced from HR ${decision} decision (${req.leaveType})`;
+        }
+      }
+
+      const applicant = db.users.find(u => u.id === req.userId);
+      saveDB(db);
+      logAudit(
+        `HR_REQUEST_${decision.toUpperCase()}`,
+        `HR ${decision} ${applicant ? applicant.name : req.userId}'s ${req.leaveType}; attendance synced to ${syncStatus}.`,
+        hrUser
+      );
+      showToast(`Request ${decision}! Employee attendance calendar synced to "${syncStatus}".`, 'success');
+      navigateTo('leave');
+    }
+
+    /**
+     * =========================================================================
+     * 11. EP-06: PAYROLL MANAGEMENT & CONFIDENTIAL PAYSLIPS (US-024..027)
+     * =========================================================================
+     */
+    const MONTH_NAMES = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+
+    function formatCurrencyINR(amount) {
+      return '₹' + Number(amount || 0).toLocaleString('en-IN');
+    }
+
+    // US-025 (Confidential Employee/Dept Head Payslip Viewer) & US-026 (System Admin Payroll Audit Override)
+    function renderPayrollViewerView(user, container, headerActions) {
+      document.getElementById('page-epic-badge').textContent = 'EP-06 Payroll Management';
+      document.getElementById('page-story-badge').textContent = 'US-025 • US-026';
+
+      const db = getDB();
+
+      // US-026: System Admin Payroll Audit Override (Organization-wide audit visibility)
+      if (user.role === ROLES.ADMIN) {
+        document.getElementById('page-title').textContent = 'System Admin Payroll Audit Override (US-026)';
+        document.getElementById('page-subtitle').textContent = 'Complete organization-wide compensation audit visibility & verification.';
+
+        const rows = db.payroll.map(p => {
+          const emp = db.users.find(u => u.id === p.userId);
+          const dept = emp ? db.departments.find(d => d.id === emp.departmentId) : null;
+          return `
+            <tr class="hover:bg-slate-50">
+              <td class="px-4 py-3">
+                <div class="text-xs font-bold text-slate-900">${emp ? emp.name : p.userId}</div>
+                <div class="text-[11px] text-slate-500">${emp ? emp.empCode : ''} • ${dept ? dept.name : ''}</div>
+              </td>
+              <td class="px-4 py-3 text-xs font-semibold text-slate-700">${MONTH_NAMES[p.month]} ${p.year}</td>
+              <td class="px-4 py-3 text-xs text-slate-700 tabular-nums">${formatCurrencyINR(p.baseSalary)}</td>
+              <td class="px-4 py-3 text-xs text-emerald-700 tabular-nums">+${formatCurrencyINR(p.hra + p.specialAllowance)}</td>
+              <td class="px-4 py-3 text-xs text-rose-700 tabular-nums">-${formatCurrencyINR(p.pfDeduction + p.taxDeduction)}</td>
+              <td class="px-4 py-3 text-xs font-extrabold text-slate-900 tabular-nums">${formatCurrencyINR(p.netPay)}</td>
+              <td class="px-4 py-3"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800">${p.status}</span></td>
+              <td class="px-4 py-3">
+                <button type="button" onclick="openPayslipModal('${p.id}')" class="px-2.5 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-semibold">
+                  Inspect Slip
+                </button>
+              </td>
+            </tr>
+          `;
+        }).join('');
+
+        container.innerHTML = `
+          <div class="bg-white rounded-2xl border border-purple-200 shadow-xs overflow-hidden">
+            <div class="p-6 bg-purple-50/40 border-b border-purple-200 flex items-center justify-between">
+              <div>
+                <span class="inline-block px-2 py-0.5 rounded text-[10px] font-bold bg-purple-100 text-purple-800 uppercase mb-1">Admin Audit Override</span>
+                <h3 class="text-base font-bold text-slate-900">Master Organization Payroll Ledger</h3>
+                <p class="text-xs text-slate-600">System Administrator holds read/audit visibility across all departments.</p>
+              </div>
+              <span class="text-xs font-bold text-purple-800">${db.payroll.length} Records Audited</span>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold uppercase text-slate-500">
+                    <th class="px-4 py-3">Employee</th>
+                    <th class="px-4 py-3">Pay Period</th>
+                    <th class="px-4 py-3">Base Pay</th>
+                    <th class="px-4 py-3">Allowances</th>
+                    <th class="px-4 py-3">Deductions</th>
+                    <th class="px-4 py-3">Net Pay</th>
+                    <th class="px-4 py-3">Status</th>
+                    <th class="px-4 py-3">Audit</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">${rows}</tbody>
+              </table>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      // If HR clicks "Payroll Overview", redirect them to their full HR Payroll Management console
+      if (user.role === ROLES.HR) {
+        renderHRPayrollManagementView(user, container, headerActions);
+        return;
+      }
+
+      // US-025: Confidential Employee / Dept Head Payslip Viewer (Strictly Isolated to Own User ID)
+      document.getElementById('page-title').textContent = 'My Confidential Payslips (US-025)';
+      document.getElementById('page-subtitle').textContent = 'Strictly isolated personal salary statements & downloadable payslips.';
+
+      const mySlips = db.payroll.filter(p => p.userId === user.id && p.status === 'Published');
+
+      const slipCards = mySlips.map(p => `
+        <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-xs hover:border-indigo-300 transition flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <span class="px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700 text-xs font-bold">${MONTH_NAMES[p.month]} ${p.year}</span>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-700"><i class="fa-solid fa-lock mr-1"></i>CONFIDENTIAL</span>
+            </div>
+            <div class="text-xs text-slate-500">Net Take-Home Salary</div>
+            <div class="text-2xl font-extrabold text-slate-900 mt-0.5 tabular-nums">${formatCurrencyINR(p.netPay)}</div>
+
+            <div class="mt-4 pt-4 border-t border-slate-100 space-y-1.5 text-xs">
+              <div class="flex justify-between text-slate-600"><span>Base Salary</span><span class="font-semibold">${formatCurrencyINR(p.baseSalary)}</span></div>
+              <div class="flex justify-between text-emerald-700"><span>HRA + Allowances</span><span class="font-semibold">+${formatCurrencyINR(p.hra + p.specialAllowance)}</span></div>
+              <div class="flex justify-between text-rose-700"><span>PF + Tax Deductions</span><span class="font-semibold">-${formatCurrencyINR(p.pfDeduction + p.taxDeduction)}</span></div>
+            </div>
+          </div>
+
+          <button type="button" onclick="openPayslipModal('${p.id}')"
+            class="mt-5 w-full py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold transition flex items-center justify-center gap-2">
+            <i class="fa-solid fa-file-arrow-down"></i>
+            <span>View & Download Payslip</span>
+          </button>
+        </div>
+      `).join('');
+
+      container.innerHTML = `
+        <div class="p-4 rounded-2xl bg-slate-900 text-white flex items-center justify-between gap-4">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-indigo-600 flex items-center justify-center shrink-0"><i class="fa-solid fa-user-shield"></i></div>
+            <div>
+              <h4 class="text-sm font-bold">BRD Payroll Isolation Enforced</h4>
+              <p class="text-xs text-slate-300">Showing verified compensation statements exclusively for <strong>${user.name} (${user.empCode})</strong>. Cross-user access is strictly prohibited.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          ${slipCards || '<div class="col-span-full bg-white p-8 rounded-2xl border border-slate-200 text-center text-xs text-slate-500">No published payslips available for your account yet.</div>'}
+        </div>
+      `;
+    }
+
+    function openPayslipModal(payrollId) {
+      const currentUser = getCurrentUser();
+      const db = getDB();
+      const slip = db.payroll.find(p => p.id === payrollId);
+      if (!slip) return;
+
+      // Enforce BRD Rule 5: Payroll Isolation (Only Owner, HR, or Admin can inspect)
+      if (slip.userId !== currentUser.id && currentUser.role !== ROLES.HR && currentUser.role !== ROLES.ADMIN) {
+        showToast('Security Violation Blocked: Cross-user payslip viewing is prohibited.', 'error');
+        return;
+      }
+
+      const emp = db.users.find(u => u.id === slip.userId);
+      const dept = emp ? db.departments.find(d => d.id === emp.departmentId) : null;
+      const grossEarnings = slip.baseSalary + slip.hra + slip.specialAllowance;
+      const totalDeductions = slip.pfDeduction + slip.taxDeduction;
+
+      openModal(`
+        <div id="printable-payslip" class="p-6 sm:p-8">
+          <div class="flex items-start justify-between pb-5 border-b-2 border-slate-900">
+            <div>
+              <div class="text-lg font-extrabold text-slate-900">Nexus<span class="text-indigo-600">HRMS</span> Technologies Pvt. Ltd.</div>
+              <p class="text-xs text-slate-500">Confidential Employee Salary Statement</p>
+            </div>
+            <div class="text-right">
+              <div class="text-sm font-bold text-indigo-700">${MONTH_NAMES[slip.month]} ${slip.year}</div>
+              <div class="text-[11px] text-slate-400">Slip ID: ${slip.id}</div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-4 py-4 border-b border-slate-200 text-xs">
+            <div>
+              <div class="text-slate-400">Employee Name</div>
+              <div class="font-bold text-slate-900">${emp ? emp.name : ''}</div>
+              <div class="text-slate-400 mt-2">Designation</div>
+              <div class="font-semibold text-slate-700">${emp ? emp.designation : ''}</div>
+            </div>
+            <div class="text-right">
+              <div class="text-slate-400">Employee Code</div>
+              <div class="font-bold text-slate-900">${emp ? emp.empCode : ''}</div>
+              <div class="text-slate-400 mt-2">Department</div>
+              <div class="font-semibold text-slate-700">${dept ? dept.name : ''}</div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-6 py-5 text-xs">
+            <div class="bg-slate-50 p-4 rounded-xl">
+              <div class="font-bold text-slate-800 uppercase tracking-wider mb-3 pb-1.5 border-b border-slate-200">Earnings</div>
+              <div class="space-y-2">
+                <div class="flex justify-between"><span>Basic Salary</span><span class="font-semibold tabular-nums">${formatCurrencyINR(slip.baseSalary)}</span></div>
+                <div class="flex justify-between"><span>House Rent Allowance (HRA)</span><span class="font-semibold tabular-nums">${formatCurrencyINR(slip.hra)}</span></div>
+                <div class="flex justify-between"><span>Special Allowance</span><span class="font-semibold tabular-nums">${formatCurrencyINR(slip.specialAllowance)}</span></div>
+                <div class="flex justify-between pt-2 border-t border-slate-200 font-bold text-slate-900">
+                  <span>Gross Earnings</span><span class="tabular-nums">${formatCurrencyINR(grossEarnings)}</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="bg-slate-50 p-4 rounded-xl">
+              <div class="font-bold text-slate-800 uppercase tracking-wider mb-3 pb-1.5 border-b border-slate-200">Deductions</div>
+              <div class="space-y-2">
+                <div class="flex justify-between"><span>Provident Fund (EPF)</span><span class="font-semibold tabular-nums">${formatCurrencyINR(slip.pfDeduction)}</span></div>
+                <div class="flex justify-between"><span>Professional & Income Tax</span><span class="font-semibold tabular-nums">${formatCurrencyINR(slip.taxDeduction)}</span></div>
+                <div class="flex justify-between pt-2 border-t border-slate-200 font-bold text-rose-700">
+                  <span>Total Deductions</span><span class="tabular-nums">${formatCurrencyINR(totalDeductions)}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="p-4 rounded-xl bg-indigo-600 text-white flex items-center justify-between">
+            <div>
+              <div class="text-xs text-indigo-200 uppercase font-semibold">Net Payable Amount</div>
+              <div class="text-[11px] text-indigo-100">Direct Bank Transfer • Status: ${slip.status}</div>
+            </div>
+            <div class="text-2xl font-extrabold tabular-nums">${formatCurrencyINR(slip.netPay)}</div>
+          </div>
+
+          <div class="no-print mt-6 flex items-center justify-end gap-2.5">
+            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl border border-slate-300 text-xs font-semibold text-slate-700 hover:bg-slate-50">Close</button>
+            <button type="button" onclick="window.print()" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold flex items-center gap-2">
+              <i class="fa-solid fa-print"></i>
+              <span>Print / Save PDF</span>
+            </button>
+          </div>
+        </div>
+      `, 'max-w-2xl');
+    }
+
+    // US-024 & US-027: HR Monthly Payroll Creator, Editor, Filters & Reports
+    function renderHRPayrollManagementView(user, container, headerActions) {
+      document.getElementById('page-epic-badge').textContent = 'EP-06 Payroll Management';
+      document.getElementById('page-story-badge').textContent = 'US-024 • US-027';
+      document.getElementById('page-title').textContent = 'HR Payroll Creator & Historical Reports';
+      document.getElementById('page-subtitle').textContent = 'Calculate, edit, publish monthly salaries and filter historical compensation.';
+
+      headerActions.innerHTML = `
+        <button type="button" onclick="openCreatePayrollModal()"
+          class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shadow-sm transition flex items-center gap-2">
+          <i class="fa-solid fa-plus"></i>
+          <span>Generate / Edit Monthly Payroll (US-024)</span>
+        </button>
+      `;
+
+      const db = getDB();
+      const monthOptions = MONTH_NAMES.map((m, idx) => `<option value="${idx}">${m}</option>`).join('');
+      const deptOptions = db.departments.map(d => `<option value="${d.id}">${d.name}</option>`).join('');
+
+      container.innerHTML = `
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+          <!-- US-027: HR Monthly Payroll Filters & Reports -->
+          <div class="p-5 sm:p-6 border-b border-slate-200 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+            <div>
+              <h3 class="text-base font-bold text-slate-900">Compensation Ledger & Monthly Filters (US-027)</h3>
+              <p class="text-xs text-slate-500">Filter payroll records by month, year, and department</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2.5">
+              <select id="pay-filter-month" class="px-3 py-2 text-xs font-medium border border-slate-300 rounded-xl">
+                <option value="ALL">All Months</option>
+                ${monthOptions}
+              </select>
+              <select id="pay-filter-year" class="px-3 py-2 text-xs font-medium border border-slate-300 rounded-xl">
+                <option value="ALL">All Years</option>
+                <option value="${new Date().getFullYear()}">${new Date().getFullYear()}</option>
+                <option value="${new Date().getFullYear() - 1}">${new Date().getFullYear() - 1}</option>
+              </select>
+              <select id="pay-filter-dept" class="px-3 py-2 text-xs font-medium border border-slate-300 rounded-xl">
+                <option value="ALL">All Departments</option>
+                ${deptOptions}
+              </select>
+            </div>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold uppercase text-slate-500">
+                  <th class="px-4 py-3">Employee</th>
+                  <th class="px-4 py-3">Department</th>
+                  <th class="px-4 py-3">Period</th>
+                  <th class="px-4 py-3">Base</th>
+                  <th class="px-4 py-3">Allowances</th>
+                  <th class="px-4 py-3">Deductions</th>
+                  <th class="px-4 py-3">Net Pay</th>
+                  <th class="px-4 py-3">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="hr-payroll-tbody" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+      `;
+
+      const refreshTable = () => {
+        const mVal = document.getElementById('pay-filter-month').value;
+        const yVal = document.getElementById('pay-filter-year').value;
+        const dVal = document.getElementById('pay-filter-dept').value;
+        const currentDb = getDB();
+
+        const filtered = currentDb.payroll.filter(p => {
+          const emp = currentDb.users.find(u => u.id === p.userId);
+          if (mVal !== 'ALL' && String(p.month) !== mVal) return false;
+          if (yVal !== 'ALL' && String(p.year) !== yVal) return false;
+          if (dVal !== 'ALL' && (!emp || emp.departmentId !== dVal)) return false;
+          return true;
+        });
+
+        document.getElementById('hr-payroll-tbody').innerHTML = filtered.map(p => {
+          const emp = currentDb.users.find(u => u.id === p.userId);
+          const dept = emp ? currentDb.departments.find(d => d.id === emp.departmentId) : null;
+          return `
+            <tr class="hover:bg-slate-50">
+              <td class="px-4 py-3">
+                <div class="text-xs font-bold text-slate-900">${emp ? emp.name : p.userId}</div>
+                <div class="text-[11px] text-slate-500">${emp ? emp.role : ''}</div>
+              </td>
+              <td class="px-4 py-3 text-xs text-slate-600">${dept ? dept.name : '—'}</td>
+              <td class="px-4 py-3 text-xs font-semibold text-slate-800">${MONTH_NAMES[p.month]} ${p.year}</td>
+              <td class="px-4 py-3 text-xs tabular-nums">${formatCurrencyINR(p.baseSalary)}</td>
+              <td class="px-4 py-3 text-xs text-emerald-700 tabular-nums">+${formatCurrencyINR(p.hra + p.specialAllowance)}</td>
+              <td class="px-4 py-3 text-xs text-rose-700 tabular-nums">-${formatCurrencyINR(p.pfDeduction + p.taxDeduction)}</td>
+              <td class="px-4 py-3 text-xs font-extrabold text-slate-900 tabular-nums">${formatCurrencyINR(p.netPay)}</td>
+              <td class="px-4 py-3">
+                <button type="button" onclick="openPayslipModal('${p.id}')" class="px-2.5 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-semibold">
+                  Payslip
+                </button>
+              </td>
+            </tr>
+          `;
+        }).join('') || '<tr><td colspan="8" class="px-4 py-8 text-center text-xs text-slate-400">No payroll records match selected filters.</td></tr>';
+      };
+
+      document.getElementById('pay-filter-month').addEventListener('change', refreshTable);
+      document.getElementById('pay-filter-year').addEventListener('change', refreshTable);
+      document.getElementById('pay-filter-dept').addEventListener('change', refreshTable);
+      refreshTable();
+    }
+
+    function openCreatePayrollModal() {
+      const hrUser = getCurrentUser();
+      if (!hrUser || hrUser.role !== ROLES.HR) return;
+
+      const db = getDB();
+      const userOptions = db.users
+        .filter(u => u.status === 'Active')
+        .map(u => `<option value="${u.id}" data-base="${u.baseSalary}">${u.name} (${u.empCode} - ${u.role})</option>`)
+        .join('');
+      const monthOptions = MONTH_NAMES.map((m, i) => `<option value="${i}" ${i === new Date().getMonth() ? 'selected' : ''}>${m}</option>`).join('');
+
+      openModal(`
+        <div class="p-6">
+          <div class="flex items-center justify-between pb-4 border-b border-slate-200">
+            <div>
+              <h3 class="text-base font-bold text-slate-900">Publish Monthly Payroll (US-024)</h3>
+              <p class="text-xs text-slate-500">Calculate allowances, deductions & net salary</p>
+            </div>
+            <button type="button" onclick="closeModal()" class="text-slate-400 hover:text-slate-600 p-1"><i class="fa-solid fa-xmark text-lg"></i></button>
+          </div>
+
+          <form id="payroll-create-form" class="mt-5 space-y-4">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Select Employee / Dept Head *</label>
+              <select id="pc-user" class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl">${userOptions}</select>
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Month *</label>
+                <select id="pc-month" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl">${monthOptions}</select>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Year *</label>
+                <input type="number" id="pc-year" value="${new Date().getFullYear()}" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl" />
+              </div>
+            </div>
+            <div class="grid grid-cols-3 gap-3">
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Base Salary *</label>
+                <input type="number" id="pc-base" value="95000" required class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">HRA *</label>
+                <input type="number" id="pc-hra" value="28500" required class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Special Allow. *</label>
+                <input type="number" id="pc-allow" value="14500" required class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl" />
+              </div>
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">PF Deduction *</label>
+                <input type="number" id="pc-pf" value="4800" required class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Income Tax (TDS) *</label>
+                <input type="number" id="pc-tax" value="7200" required class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl" />
+              </div>
+            </div>
+            <div class="flex items-center justify-end gap-2.5 pt-2">
+              <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl border border-slate-300 text-xs font-semibold text-slate-700">Cancel</button>
+              <button type="submit" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold">Calculate & Publish Payslip</button>
+            </div>
+          </form>
+        </div>
+      `);
+
+      const userSel = document.getElementById('pc-user');
+      userSel.addEventListener('change', () => {
+        const base = Number(userSel.selectedOptions[0].dataset.base || 80000);
+        document.getElementById('pc-base').value = base;
+        document.getElementById('pc-hra').value = Math.round(base * 0.3);
+        document.getElementById('pc-allow').value = Math.round(base * 0.15);
+        document.getElementById('pc-pf').value = Math.round(base * 0.05);
+        document.getElementById('pc-tax').value = Math.round(base * 0.08);
+      });
+
+      document.getElementById('payroll-create-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const targetUserId = document.getElementById('pc-user').value;
+        const month = Number(document.getElementById('pc-month').value);
+        const year = Number(document.getElementById('pc-year').value);
+        const baseSalary = Number(document.getElementById('pc-base').value);
+        const hra = Number(document.getElementById('pc-hra').value);
+        const specialAllowance = Number(document.getElementById('pc-allow').value);
+        const pfDeduction = Number(document.getElementById('pc-pf').value);
+        const taxDeduction = Number(document.getElementById('pc-tax').value);
+        const netPay = (baseSalary + hra + specialAllowance) - (pfDeduction + taxDeduction);
+
+        const currentDb = getDB();
+        const existingIdx = currentDb.payroll.findIndex(p => p.userId === targetUserId && p.month === month && p.year === year);
+        const record = {
+          id: existingIdx >= 0 ? currentDb.payroll[existingIdx].id : 'PAY-' + Date.now().toString().slice(-5),
+          userId: targetUserId,
+          month,
+          year,
+          baseSalary,
+          hra,
+          specialAllowance,
+          pfDeduction,
+          taxDeduction,
+          netPay,
+          status: 'Published',
+          updatedBy: hrUser.name,
+          updatedAt: getTodayISO()
+        };
+
+        if (existingIdx >= 0) currentDb.payroll[existingIdx] = record;
+        else currentDb.payroll.unshift(record);
+
+        const targetUser = currentDb.users.find(u => u.id === targetUserId);
+        saveDB(currentDb);
+        logAudit('PAYROLL_PUBLISHED', `Published ${MONTH_NAMES[month]} ${year} payroll for ${targetUser.name} (Net: ${formatCurrencyINR(netPay)})`, hrUser);
+        closeModal();
+        showToast(`Payroll published for ${targetUser.name} (${formatCurrencyINR(netPay)})!`, 'success');
+        navigateTo('hr-payroll-mgmt');
+      });
+    }
+
+    /**
+     * =========================================================================
+     * 12. EP-07: USER ADMINISTRATION, HOLIDAYS, DEPTS & AUDIT LOGS (US-028..032)
+     * =========================================================================
+     */
+    // US-028 (Master User Creation Console) & US-031 (User Profile Edit & Offboarding Tool)
+    function renderAdminUserManagementView(user, container, headerActions) {
+      document.getElementById('page-epic-badge').textContent = 'EP-07 User Administration';
+      document.getElementById('page-story-badge').textContent = 'US-028 • US-031';
+      document.getElementById('page-title').textContent = 'User Provisioning & Offboarding Directory';
+      document.getElementById('page-subtitle').textContent = 'Register stakeholder accounts, edit profiles, and toggle Active/Deactivated status.';
+
+      const db = getDB();
+      const deptOptions = db.departments.map(d => `<option value="${d.id}">${d.name}</option>`).join('');
+
+      const userRows = db.users.map(u => {
+        const dept = db.departments.find(d => d.id === u.departmentId);
+        const isActive = u.status === 'Active';
+        return `
+          <tr class="hover:bg-slate-50">
+            <td class="px-4 py-3">
+              <div class="text-xs font-bold text-slate-900">${u.name}</div>
+              <div class="text-[11px] text-slate-500">${u.email} • ${u.empCode}</div>
+            </td>
+            <td class="px-4 py-3 text-xs text-slate-700">${u.role}</td>
+            <td class="px-4 py-3 text-xs text-slate-600">${dept ? dept.name : '—'}</td>
+            <td class="px-4 py-3">
+              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold ${isActive ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'}">
+                ${u.status}
+              </span>
+            </td>
+            <td class="px-4 py-3">
+              <div class="flex items-center gap-2">
+                <button type="button" onclick="openEditUserModal('${u.id}')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold">
+                  Edit
+                </button>
+                ${u.id !== user.id ? `
+                  <button type="button" onclick="toggleUserAccountStatus('${u.id}')"
+                    class="px-2.5 py-1 rounded-lg text-xs font-semibold ${
+                      isActive ? 'bg-rose-50 hover:bg-rose-100 text-rose-700' : 'bg-emerald-50 hover:bg-emerald-100 text-emerald-700'
+                    }">
+                    ${isActive ? 'Deactivate' : 'Activate'}
+                  </button>
+                ` : '<span class="text-[11px] text-slate-400">Current Admin</span>'}
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      container.innerHTML = `
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <!-- US-028: Master User Creation Console -->
+          <div class="lg:col-span-4 bg-white rounded-2xl border border-slate-200 p-6 shadow-xs">
+            <h3 class="text-base font-bold text-slate-900 mb-1">Create New User (US-028)</h3>
+            <p class="text-xs text-slate-500 mb-4">Provision credentials & assign RBAC role</p>
+
+            <form id="create-user-form" class="space-y-3.5">
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Full Name *</label>
+                <input type="text" id="nu-name" required placeholder="e.g., Divya Prakash" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Corporate Email *</label>
+                <input type="email" id="nu-email" required placeholder="divya@company.com" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Temporary Password *</label>
+                <input type="text" id="nu-pass" required value="Welcome@123" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Role Assignment *</label>
+                <select id="nu-role" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl">
+                  <option value="${ROLES.EMP}">${ROLES.EMP}</option>
+                  <option value="${ROLES.HEAD}">${ROLES.HEAD}</option>
+                  <option value="${ROLES.HR}">${ROLES.HR}</option>
+                  <option value="${ROLES.ADMIN}">${ROLES.ADMIN}</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Department *</label>
+                <select id="nu-dept" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl">${deptOptions}</select>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Designation *</label>
+                <input type="text" id="nu-desig" required placeholder="e.g., Product Designer" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl" />
+              </div>
+              <button type="submit" class="w-full py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold shadow-xs">
+                Register User Account
+              </button>
+            </form>
+          </div>
+
+          <!-- US-031: Master Directory & Offboarding Tool -->
+          <div class="lg:col-span-8 bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+            <div class="p-6 border-b border-slate-200">
+              <h3 class="text-base font-bold text-slate-900">Master Employee Directory & Offboarding (US-031)</h3>
+              <p class="text-xs text-slate-500">Deactivating a user immediately revokes login access while preserving historical attendance & audit logs.</p>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold uppercase text-slate-500">
+                    <th class="px-4 py-3">User Identity</th>
+                    <th class="px-4 py-3">Role</th>
+                    <th class="px-4 py-3">Department</th>
+                    <th class="px-4 py-3">Status</th>
+                    <th class="px-4 py-3">Actions</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">${userRows}</tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      `;
+
+      document.getElementById('create-user-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const name = document.getElementById('nu-name').value.trim();
+        const email = document.getElementById('nu-email').value.trim();
+        const password = document.getElementById('nu-pass').value.trim();
+        const role = document.getElementById('nu-role').value;
+        const departmentId = document.getElementById('nu-dept').value;
+        const designation = document.getElementById('nu-desig').value.trim();
+
+        const currentDb = getDB();
+        if (currentDb.users.some(u => u.email.toLowerCase() === email.toLowerCase())) {
+          showToast('A user with this email address already exists.', 'error');
+          return;
+        }
+
+        const newId = 'USR-' + String(currentDb.users.length + 1).padStart(3, '0');
+        const newCode = 'EMP-' + (1001 + currentDb.users.length);
+        currentDb.users.push({
+          id: newId,
+          empCode: newCode,
+          name,
+          email,
+          password,
+          role,
+          departmentId,
+          designation,
+          status: 'Active',
+          baseSalary: 85000,
+          joinDate: getTodayISO()
+        });
+
+        saveDB(currentDb);
+        logAudit('USER_CREATED', `Admin registered new user ${name} (${email}) with role ${role}`, user);
+        showToast(`User ${name} (${role}) created successfully!`, 'success');
+        navigateTo('admin-users');
+      });
+    }
+
+    function toggleUserAccountStatus(targetUserId) {
+      const admin = getCurrentUser();
+      if (!admin || admin.role !== ROLES.ADMIN) return;
+
+      const db = getDB();
+      const target = db.users.find(u => u.id === targetUserId);
+      if (!target) return;
+
+      target.status = target.status === 'Active' ? 'Deactivated' : 'Active';
+      saveDB(db);
+      logAudit(
+        target.status === 'Active' ? 'USER_ACTIVATED' : 'USER_DEACTIVATED',
+        `Admin changed ${target.name} (${target.email}) status to ${target.status}`,
+        admin
+      );
+      showToast(`${target.name}'s account status is now ${target.status}.`, target.status === 'Active' ? 'success' : 'warning');
+      navigateTo('admin-users');
+    }
+
+    function openEditUserModal(targetUserId) {
+      const admin = getCurrentUser();
+      if (!admin || admin.role !== ROLES.ADMIN) return;
+      const db = getDB();
+      const target = db.users.find(u => u.id === targetUserId);
+      if (!target) return;
+
+      const deptOptions = db.departments.map(d => `<option value="${d.id}" ${d.id === target.departmentId ? 'selected' : ''}>${d.name}</option>`).join('');
+
+      openModal(`
+        <div class="p-6">
+          <div class="flex items-center justify-between pb-4 border-b border-slate-200">
+            <h3 class="text-base font-bold text-slate-900">Edit User Profile (${target.empCode})</h3>
+            <button type="button" onclick="closeModal()" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark"></i></button>
+          </div>
+          <form id="edit-user-form" class="mt-4 space-y-3.5">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Full Name</label>
+              <input type="text" id="eu-name" value="${target.name}" required class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Designation</label>
+              <input type="text" id="eu-desig" value="${target.designation}" required class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Department</label>
+              <select id="eu-dept" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl">${deptOptions}</select>
+            </div>
+            <div class="flex justify-end gap-2 pt-2">
+              <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl border border-slate-300 text-xs font-semibold">Cancel</button>
+              <button type="submit" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-xs font-semibold">Save Changes</button>
+            </div>
+          </form>
+        </div>
+      `);
+
+      document.getElementById('edit-user-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const currentDb = getDB();
+        const u = currentDb.users.find(x => x.id === targetUserId);
+        u.name = document.getElementById('eu-name').value.trim();
+        u.designation = document.getElementById('eu-desig').value.trim();
+        u.departmentId = document.getElementById('eu-dept').value;
+        saveDB(currentDb);
+        logAudit('USER_PROFILE_UPDATED', `Admin updated profile details for ${u.name}`, admin);
+        closeModal();
+        showToast('User profile updated.', 'success');
+        navigateTo('admin-users');
+      });
+    }
+
+    // US-029: Annual Festival Holiday List Manager (Admin / HR Manager)
+    function renderHolidayManagerView(user, container, headerActions) {
+      document.getElementById('page-epic-badge').textContent = 'EP-07 User Administration';
+      document.getElementById('page-story-badge').textContent = 'US-029';
+      document.getElementById('page-title').textContent = 'Annual Festival Holiday List Manager';
+      document.getElementById('page-subtitle').textContent = 'Create and manage company holidays synced immediately to user dashboards & calendars.';
+
+      const db = getDB();
+      const sorted = db.holidays.slice().sort((a, b) => a.date.localeCompare(b.date));
+
+      const rows = sorted.map(h => `
+        <tr class="hover:bg-slate-50">
+          <td class="px-4 py-3 text-xs font-bold text-indigo-700 tabular-nums">${h.date}</td>
+          <td class="px-4 py-3 text-xs font-bold text-slate-900">${h.name}</td>
+          <td class="px-4 py-3"><span class="px-2 py-0.5 rounded text-[10px] font-bold bg-sky-100 text-sky-800">${h.type}</span></td>
+          <td class="px-4 py-3 text-xs text-slate-600">${h.description}</td>
+          <td class="px-4 py-3">
+            <button type="button" onclick="deleteHoliday('${h.id}')" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-semibold">
+              Remove
+            </button>
+          </td>
+        </tr>
+      `).join('');
+
+      container.innerHTML = `
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div class="lg:col-span-4 bg-white rounded-2xl border border-slate-200 p-6 shadow-xs">
+            <h3 class="text-base font-bold text-slate-900 mb-1">Add Festival Holiday</h3>
+            <p class="text-xs text-slate-500 mb-4">Syncs immediately with all attendance calendars</p>
+            <form id="holiday-add-form" class="space-y-3.5">
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Holiday Date *</label>
+                <input type="date" id="hol-date" required value="${getTodayISO()}" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Holiday / Festival Name *</label>
+                <input type="text" id="hol-name" required placeholder="e.g., Pongal / Harvest Festival" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Category *</label>
+                <select id="hol-type" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl">
+                  <option value="Festival Holiday">Festival Holiday</option>
+                  <option value="National Holiday">National Holiday</option>
+                  <option value="Public Holiday">Public Holiday</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Description</label>
+                <input type="text" id="hol-desc" placeholder="Optional note..." class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl" />
+              </div>
+              <button type="submit" class="w-full py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold">
+                Add to Holiday Calendar
+              </button>
+            </form>
+          </div>
+
+          <div class="lg:col-span-8 bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+            <div class="p-6 border-b border-slate-200">
+              <h3 class="text-base font-bold text-slate-900">Published Company Holiday Schedule (${sorted.length})</h3>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold uppercase text-slate-500">
+                    <th class="px-4 py-3">Date</th>
+                    <th class="px-4 py-3">Holiday Name</th>
+                    <th class="px-4 py-3">Type</th>
+                    <th class="px-4 py-3">Description</th>
+                    <th class="px-4 py-3">Action</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">${rows}</tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      `;
+
+      document.getElementById('holiday-add-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const date = document.getElementById('hol-date').value;
+        const name = document.getElementById('hol-name').value.trim();
+        const type = document.getElementById('hol-type').value;
+        const description = document.getElementById('hol-desc').value.trim() || 'Official company holiday.';
+
+        const currentDb = getDB();
+        currentDb.holidays.push({
+          id: 'HOL-' + Date.now().toString().slice(-5),
+          date,
+          name,
+          type,
+          description
+        });
+        saveDB(currentDb);
+        logAudit('HOLIDAY_ADDED', `Added company holiday "${name}" on ${date}`, user);
+        showToast(`Holiday "${name}" added and synced!`, 'success');
+        navigateTo('holidays-mgmt');
+      });
+    }
+
+    function deleteHoliday(holId) {
+      const user = getCurrentUser();
+      const db = getDB();
+      const target = db.holidays.find(h => h.id === holId);
+      db.holidays = db.holidays.filter(h => h.id !== holId);
+      saveDB(db);
+      if (target) logAudit('HOLIDAY_REMOVED', `Removed holiday "${target.name}" (${target.date})`, user);
+      showToast('Holiday removed from schedule.', 'info');
+      navigateTo('holidays-mgmt');
+    }
+
+    // US-030: Department Structure & Head Setup (System Administrator)
+    function renderDepartmentSetupView(user, container, headerActions) {
+      document.getElementById('page-epic-badge').textContent = 'EP-07 User Administration';
+      document.getElementById('page-story-badge').textContent = 'US-030';
+      document.getElementById('page-title').textContent = 'Department Structure & Head Setup';
+      document.getElementById('page-subtitle').textContent = 'Configure organizational departments and assign designated Department Heads.';
+
+      const db = getDB();
+      const headCandidates = db.users.filter(u => u.status === 'Active');
+      const userOpts = headCandidates.map(u => `<option value="${u.id}">${u.name} (${u.role})</option>`).join('');
+
+      const deptCards = db.departments.map(d => {
+        const head = db.users.find(u => u.id === d.headId);
+        const memberCount = db.users.filter(u => u.departmentId === d.id && u.status === 'Active').length;
+        return `
+          <div class="p-5 rounded-2xl border border-slate-200 bg-white shadow-xs flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between mb-2">
+                <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-indigo-50 text-indigo-700">${d.id}</span>
+                <span class="text-xs font-semibold text-slate-500">${memberCount} Active Members</span>
+              </div>
+              <h4 class="text-base font-bold text-slate-900">${d.name}</h4>
+              <p class="text-xs text-slate-500 mt-1">${d.description}</p>
+            </div>
+            <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs">
+              <span class="text-slate-500">Department Head:</span>
+              <span class="font-bold text-slate-900">${head ? head.name : 'Unassigned'}</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      container.innerHTML = `
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div class="lg:col-span-4 bg-white rounded-2xl border border-slate-200 p-6 shadow-xs">
+            <h3 class="text-base font-bold text-slate-900 mb-1">Create / Map Department</h3>
+            <p class="text-xs text-slate-500 mb-4">Define team hierarchy and link a Department Head</p>
+            <form id="dept-create-form" class="space-y-3.5">
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Department Name *</label>
+                <input type="text" id="dept-name" required placeholder="e.g., Customer Success" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Assign Department Head *</label>
+                <select id="dept-head" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl">${userOpts}</select>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Mandate / Description *</label>
+                <textarea id="dept-desc" rows="3" required placeholder="Department responsibilities..." class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl"></textarea>
+              </div>
+              <button type="submit" class="w-full py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold">
+                Save Department Structure
+              </button>
+            </form>
+          </div>
+
+          <div class="lg:col-span-8 grid grid-cols-1 md:grid-cols-2 gap-4">
+            ${deptCards}
+          </div>
+        </div>
+      `;
+
+      document.getElementById('dept-create-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const name = document.getElementById('dept-name').value.trim();
+        const headId = document.getElementById('dept-head').value;
+        const description = document.getElementById('dept-desc').value.trim();
+
+        const currentDb = getDB();
+        const newDeptId = 'DEPT-' + String(currentDb.departments.length + 1).padStart(2, '0');
+        currentDb.departments.push({ id: newDeptId, name, headId, description });
+
+        const headUser = currentDb.users.find(u => u.id === headId);
+        if (headUser) {
+          headUser.departmentId = newDeptId;
+        }
+        saveDB(currentDb);
+        logAudit('DEPARTMENT_CONFIGURED', `Created department "${name}" led by ${headUser ? headUser.name : headId}`, user);
+        showToast(`Department "${name}" configured successfully!`, 'success');
+        navigateTo('admin-depts');
+      });
+    }
+
+    // US-032: Security Access Audit Trail Logging (Restricted to System Administrator)
+    function renderSecurityAuditLogView(user, container, headerActions) {
+      document.getElementById('page-epic-badge').textContent = 'EP-07 User Administration';
+      document.getElementById('page-story-badge').textContent = 'US-032';
+      document.getElementById('page-title').textContent = 'Security Access Audit Trail Logs';
+      document.getElementById('page-subtitle').textContent = 'Immutable timestamped ledger of logins, shift events, HR approvals, and admin actions.';
+
+      const db = getDB();
+      const rows = db.auditLogs.map(log => `
+        <tr class="hover:bg-slate-50">
+          <td class="px-4 py-3 text-xs text-slate-600 tabular-nums whitespace-nowrap">${log.timestamp}</td>
+          <td class="px-4 py-3">
+            <div class="text-xs font-bold text-slate-900">${log.actorName}</div>
+            <div class="text-[10px] font-semibold text-indigo-600">${log.actorRole}</div>
+          </td>
+          <td class="px-4 py-3"><span class="px-2 py-0.5 rounded text-[10px] font-bold bg-slate-100 text-slate-800">${log.action}</span></td>
+          <td class="px-4 py-3 text-xs text-slate-700">${log.details}</td>
+        </tr>
+      `).join('');
+
+      container.innerHTML = `
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+          <div class="p-6 border-b border-slate-200 flex items-center justify-between">
+            <div>
+              <h3 class="text-base font-bold text-slate-900">System Security & Governance Audit Trail</h3>
+              <p class="text-xs text-slate-500">Restricted exclusively to System Administrator profiles</p>
+            </div>
+            <span class="px-3 py-1 rounded-full text-xs font-bold bg-purple-100 text-purple-800">${db.auditLogs.length} Events Recorded</span>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold uppercase text-slate-500">
+                  <th class="px-4 py-3">Timestamp</th>
+                  <th class="px-4 py-3">Actor</th>
+                  <th class="px-4 py-3">Event Type</th>
+                  <th class="px-4 py-3">Audit Details</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100">${rows}</tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    /**
+     * =========================================================================
+     * 13. LIVE TICKING CLOCK & SESSION TIMEOUT GUARD INTERVAL
+     * =========================================================================
+     */
+    function startGlobalIntervals() {
+      const updateClockAndGuard = () => {
+        const now = new Date();
+        const timeEl = document.getElementById('live-clock-time');
+        const dateEl = document.getElementById('live-clock-date');
+        if (timeEl && dateEl) {
+          timeEl.textContent = now.toLocaleTimeString('en-US', { hour12: true });
+          dateEl.textContent = now.toLocaleDateString('en-US', { weekday: 'short', day: '2-digit', month: 'short', year: 'numeric' });
+        }
+
+        // US-003: Session Timeout Countdown Guard
+        const user = getCurrentUser();
+        if (user) {
+          sessionSecondsRemaining--;
+          const timerEl = document.getElementById('session-timer-display');
+          if (timerEl) {
+            const m = String(Math.floor(Math.max(0, sessionSecondsRemaining) / 60)).padStart(2, '0');
+            const s = String(Math.max(0, sessionSecondsRemaining) % 60).padStart(2, '0');
+            timerEl.textContent = `${m}:${s}`;
+          }
+          if (sessionSecondsRemaining <= 0) {
+            logoutUser('Session timed out automatically after inactivity (US-003)');
+          }
+        }
+      };
+
+      updateClockAndGuard();
+      setInterval(updateClockAndGuard, 1000);
+
+      // Reset inactivity timer on user interaction
+      ['click', 'keydown'].forEach(evt => {
+        document.addEventListener(evt, () => {
+          if (getCurrentUser()) sessionSecondsRemaining = SESSION_TIMEOUT_SECONDS;
+        });
+      });
+    }
+
+    /**
+     * =========================================================================
+     * 14. APPLICATION BOOTSTRAP ON WINDOW LOAD
+     * =========================================================================
+     */
+    window.onload = function () {
+      // Ensure DB is initialized
+      getDB();
+      startGlobalIntervals();
+
+      // US-003: Check active session on startup
+      const activeUser = getCurrentUser();
+      if (activeUser) {
+        bootAuthenticatedApp();
+      } else {
+        document.getElementById('auth-view').classList.remove('hidden');
+        document.getElementById('app-shell').classList.add('hidden');
+      }
+    };
+  </script>
+</body>
+</html>
