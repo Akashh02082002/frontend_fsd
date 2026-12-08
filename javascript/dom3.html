@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <style>
+        #heading{
+            text-align: center;
+            color: red;
+            background-color: whitesmoke;
+        }
+        .a{
+            margin: 20px;
+            padding:20px;
+            color: blueviolet;
+        }
+    </style>
+</head>
+<body>
+    <h1 id="heading">Document Object Model</h1>
+    <p class="a">java</p>
+    <p class="b">php</p>
+    <p class="c">js</p>
+
+    <script>
+        let val=document.getElementsByClassName("a");
+        val[0].style.color="white"
+        val[0].style.backgroundColor="blue"
+        document.getElementsByTagName("h1");
+        
+        document.querySelector("#heading").innerHTML="good mrng"
+        document.querySelector(".a").style.backgroundColor="black"
+        // document.querySelectorAll('body').style.backgroundColor="skyblue"
+        
+    </script>
+</body>
+</html>

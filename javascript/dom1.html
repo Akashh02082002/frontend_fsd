@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+    <h1 id="title">Welcome</h1>
+    <p id="res">res</p>
+    <input type="text" id="name" placeholder="Enter the name">
+    <button onclick="getval()">Getvalue</button>
+    <div id="out"></div>
+
+    <script>
+        function getval(){
+            let n1=document.getElementById("name").value;
+            // let n1=document.getElementById("name").value="siva";  if declare the value it will become the static and we can't change the name or something
+            document.getElementById("res").innerHTML=n1;
+            document.getElementById("out").innerHTML= "name: "+n1;
+        }
+    </script>
+</body>
+</html>
