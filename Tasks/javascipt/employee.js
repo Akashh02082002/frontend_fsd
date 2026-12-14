@@ -1,6 +1,6 @@
 let employee={
        empname:"akashh",
-       empid:002,
+       empid:2,
        emprole:"Software developer",
         empsalary:80000,
        emphone:1234567890,
