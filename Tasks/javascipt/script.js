@@ -1,5 +1,5 @@
 
-// ================= REGISTER =================
+//  REGISTER
 
 let registerForm = document.getElementById("registerForm");
 
@@ -49,7 +49,7 @@ if (registerForm) {
 }
 
 
-// ================= LOGIN =================
+//  LOGIN 
 
 let loginForm = document.getElementById("loginForm");
 
@@ -75,7 +75,7 @@ if (loginForm) {
 
             sessionStorage.setItem("currentUser", JSON.stringify(user));
 
-            window.location.href = "dashborad.html";
+            window.location.href = "./dashborad.html";
 
         } else {
 
@@ -88,7 +88,7 @@ if (loginForm) {
 }
 
 
-// ================= DASHBOARD =================
+//  DASHBOARD 
 
 let welcome = document.getElementById("welcome");
 
